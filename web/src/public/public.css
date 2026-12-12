@@ -1149,3 +1149,31 @@ body {
     animation: none;
   }
 }
+
+/* ---------- 中 / EN 切换 ---------- */
+.lang-toggle {
+  min-width: 44px;
+  height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.58);
+  color: inherit;
+  font: inherit;
+  font-size: 14px;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  transition: 0.18s ease;
+}
+.lang-toggle:hover {
+  background: var(--accent);
+}
+.nav-mobile .lang-toggle {
+  margin-top: 10px;
+}
+@media (max-width: 768px) {
+  /* 手机上切换按钮在展开的菜单里 */
+  .nav-right > .lang-toggle {
+    display: none;
+  }
+}

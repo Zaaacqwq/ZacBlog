@@ -7,10 +7,12 @@ import Icon from '../components/Icon'
 import { TwoColumn } from '../components/PublicLayout'
 import Sidebar from '../components/Sidebar'
 import { formatDateTime, formatSize, renderContent, resolveFileUrl } from '../lib/content'
+import { useT } from '../lib/language'
 import { useApi } from '../lib/useApi'
 import NotFoundPage from './NotFoundPage'
 
 export default function PostPage() {
+  const t = useT().post
   const { id: rawId } = useParams()
   const [params] = useSearchParams()
   const id = Number(rawId)
@@ -42,20 +44,20 @@ export default function PostPage() {
       <TwoColumn side={<Sidebar />}>
         <article className="card post-card">
           {error ? (
-            <p className="empty">文章加载失败，请稍后刷新。</p>
+            <p className="empty">{t.loadError}</p>
           ) : loading || !article ? (
-            <p className="empty">Loading…</p>
+            <p className="empty">{t.loading}</p>
           ) : (
             <>
               <header className="post-header">
-                <div className="eyebrow">{article.categoryName ?? (article.essay ? 'Note' : 'Post')}</div>
+                <div className="eyebrow">{article.categoryName ?? (article.essay ? t.note : t.post)}</div>
                 <h1 className="post-title">{article.title}</h1>
                 <div className="meta">
                   <span>
                     <Icon name="calendar" /> {formatDateTime(article.createdAt)}
                   </span>
                   <span>
-                    <Icon name="eye" /> {article.views} views
+                    <Icon name="eye" /> {t.views(article.views)}
                   </span>
                 </div>
                 {article.tags.length > 0 && (
@@ -71,7 +73,7 @@ export default function PostPage() {
               <div className="markdown-body" data-testid="post-content" dangerouslySetInnerHTML={{ __html: html }} />
               {article.files && article.files.length > 0 && (
                 <section className="attachments">
-                  <h2 className="section-title">Attachments</h2>
+                  <h2 className="section-title">{t.attachments}</h2>
                   <ul>
                     {article.files.map((f) => (
                       <li key={f.id}>

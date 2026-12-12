@@ -7,6 +7,7 @@ import { TwoColumn } from '../components/PublicLayout'
 import Sidebar from '../components/Sidebar'
 import Wave from '../components/Wave'
 import { formatDateTime, resolveFileUrl } from '../lib/content'
+import { useT } from '../lib/language'
 import { useApi } from '../lib/useApi'
 
 const PAGE_SIZE = 10
@@ -17,6 +18,7 @@ function positiveInt(value: string | null): number | undefined {
 }
 
 export default function HomePage() {
+  const t = useT().home
   const [params, setParams] = useSearchParams()
   const pageNum = positiveInt(params.get('page')) ?? 1
   const categoryId = positiveInt(params.get('categoryId'))
@@ -56,7 +58,7 @@ export default function HomePage() {
       <section className="hero" style={{ backgroundImage: `url(${hero})` }}>
         <div className="hero-content">
           <h1 className="hero-title">Zac&apos;s Blog</h1>
-          <p className="hero-subtitle">A beautiful, customized, personal blog</p>
+          <p className="hero-subtitle">{t.heroSubtitle}</p>
         </div>
         <Wave />
       </section>
@@ -65,7 +67,7 @@ export default function HomePage() {
           side={
             <Sidebar>
               <section className="card side-card">
-                <div className="eyebrow">Category</div>
+                <div className="eyebrow">{t.category}</div>
                 <ul className="side-list">
                   {categories.map((c) => (
                     <li key={c.id}>
@@ -82,7 +84,7 @@ export default function HomePage() {
                 </ul>
               </section>
               <section className="card side-card">
-                <div className="eyebrow">Tags</div>
+                <div className="eyebrow">{t.tags}</div>
                 <div className="tag-cloud">
                   {tags.map((t) => (
                     <button
@@ -97,7 +99,7 @@ export default function HomePage() {
                 </div>
               </section>
               <section className="card side-card">
-                <div className="eyebrow">Latest Recommend</div>
+                <div className="eyebrow">{t.recommend}</div>
                 <ul className="recommend-list">
                   {recommend.map((a) => (
                     <li key={a.id}>
@@ -112,14 +114,14 @@ export default function HomePage() {
           <section className="card list-card">
             <header className="list-header">
               {filtered && (
-                <button type="button" className="icon-btn" aria-label="返回全部文章" onClick={() => setFilter({})}>
+                <button type="button" className="icon-btn" aria-label={t.backToAll} onClick={() => setFilter({})}>
                   <Icon name="back" />
                 </button>
               )}
-              <h2>{filtered ? filterName ?? '筛选结果' : 'All Blogs'}</h2>
+              <h2>{filtered ? (filterName ?? t.filterResults) : t.allPosts}</h2>
             </header>
-            {list.error ? <p className="empty">文章加载失败，请稍后刷新。</p> : null}
-            {!list.loading && !list.error && rows.length === 0 && <p className="empty">这里还没有文章。</p>}
+            {list.error ? <p className="empty">{t.loadError}</p> : null}
+            {!list.loading && !list.error && rows.length === 0 && <p className="empty">{t.empty}</p>}
             <ul className="article-list">
               {rows.map((a) => (
                 <ArticleItem key={a.id} article={a} />
@@ -134,6 +136,7 @@ export default function HomePage() {
 }
 
 function ArticleItem({ article: a }: { article: Article }) {
+  const t = useT().home
   return (
     <li className="article-item">
       <Link to={`/posts/${a.id}`} className="article-link">
@@ -143,9 +146,9 @@ function ArticleItem({ article: a }: { article: Article }) {
         <div className="article-body">
           <h3>
             {a.top && (
-              <span className="top-mark" title="置顶">
+              <span className="top-mark" title={t.pinned}>
                 <Icon name="pin" />
-                <span className="sr-only">置顶</span>
+                <span className="sr-only">{t.pinned}</span>
               </span>
             )}
             {a.title}

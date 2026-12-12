@@ -1,14 +1,16 @@
 import { Link } from 'react-router-dom'
+import { useT } from '../lib/language'
 
 export default function NotFoundPage() {
+  const t = useT().notFound
   return (
     <div className="page">
       <section className="card not-found">
         <div className="eyebrow">404</div>
-        <h1>页面不存在</h1>
-        <p className="muted">你要找的页面可能已经被移走，或者链接写错了。</p>
+        <h1>{t.title}</h1>
+        <p className="muted">{t.body}</p>
         <Link className="btn" to="/">
-          回到首页
+          {t.backHome}
         </Link>
       </section>
     </div>
