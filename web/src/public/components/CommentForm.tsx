@@ -2,6 +2,8 @@ import { useState, type FormEvent } from 'react'
 import { writeStorage } from '../../shared/storage'
 import { publicApi, type Comment, type CommentTarget } from '../api'
 import { describeError } from '../lib/errors'
+import { useT } from '../lib/language'
+import type { ErrorKey } from '../lib/translations'
 
 const PROFILE_KEY = 'zacblog_commenter'
 const MAX_CONTENT = 255
@@ -35,15 +37,18 @@ export default function CommentForm({
   target,
   parentId = null,
   replyTo,
-  submitLabel = 'Publish',
-  placeholder = 'Enter your message',
+  submitLabel,
+  placeholder,
   onPosted,
   onCancel,
 }: Props) {
+  const messages = useT()
+  const t = messages.comments
   const [profile, setProfile] = useState(loadProfile)
   const [content, setContent] = useState('')
   const [honeypot, setHoneypot] = useState('')
-  const [error, setError] = useState<string | null>(null)
+  // 存错误的种类而不是文字，切换语言时已经显示的提示也跟着换
+  const [error, setError] = useState<ErrorKey | 'required' | null>(null)
   const [submitting, setSubmitting] = useState(false)
 
   const update = (key: keyof Profile) => (value: string) => setProfile((p) => ({ ...p, [key]: value }))
@@ -56,7 +61,7 @@ export default function CommentForm({
     const email = profile.email.trim()
     const website = profile.website.trim()
     if (!nickname || !email || !content.trim()) {
-      setError('昵称、邮箱和内容都要填写。')
+      setError('required')
       return
     }
     setSubmitting(true)
@@ -83,25 +88,25 @@ export default function CommentForm({
     <form className="comment-form" onSubmit={onSubmit} noValidate>
       <div className="comment-form-fields">
         <input
-          aria-label="昵称"
-          placeholder="Nickname *"
+          aria-label={t.nickname}
+          placeholder={t.nicknamePlaceholder}
           maxLength={20}
           required
           value={profile.nickname}
           onChange={(e) => update('nickname')(e.target.value)}
         />
         <input
-          aria-label="邮箱"
+          aria-label={t.email}
           type="email"
-          placeholder="Email *（不会公开）"
+          placeholder={t.emailPlaceholder}
           required
           value={profile.email}
           onChange={(e) => update('email')(e.target.value)}
         />
         <input
-          aria-label="网站"
+          aria-label={t.website}
           type="url"
-          placeholder="Website (optional)"
+          placeholder={t.websitePlaceholder}
           value={profile.website}
           onChange={(e) => update('website')(e.target.value)}
         />
@@ -122,8 +127,8 @@ export default function CommentForm({
       </div>
       <div className="comment-textarea">
         <textarea
-          aria-label="内容"
-          placeholder={replyTo ? `回复 @${replyTo}` : placeholder}
+          aria-label={t.content}
+          placeholder={replyTo ? t.replyPlaceholder(replyTo) : (placeholder ?? t.contentPlaceholder)}
           maxLength={MAX_CONTENT}
           required
           value={content}
@@ -135,19 +140,19 @@ export default function CommentForm({
       </div>
       {error && (
         <p className="form-error" role="alert">
-          {error}
+          {error === 'required' ? t.required : messages.errors[error]}
         </p>
       )}
       <div className="comment-form-actions">
-        <span className="hint">Keep it concise and readable.</span>
+        <span className="hint">{t.hint}</span>
         <div>
           {onCancel && (
             <button type="button" className="btn ghost" onClick={onCancel}>
-              Cancel
+              {t.cancel}
             </button>
           )}
           <button type="submit" className="btn" disabled={submitting}>
-            {submitting ? 'Publishing…' : submitLabel}
+            {submitting ? t.publishing : (submitLabel ?? t.publish)}
           </button>
         </div>
       </div>

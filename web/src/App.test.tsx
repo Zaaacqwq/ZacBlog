@@ -32,6 +32,7 @@ describe('routes', () => {
 
   it('shares one saved theme between the public site and the admin, and keeps it after a reload', async () => {
     const system = mockSystemTheme('light')
+    localStorage.setItem('zacblog_lang', 'zh')
     try {
       const { router, unmount } = renderAt('/about')
       const nav = await screen.findByRole('banner')
@@ -55,6 +56,7 @@ describe('routes', () => {
       expect(document.documentElement.dataset.theme).toBe('dark')
     } finally {
       system.restore()
+      localStorage.removeItem('zacblog_lang')
     }
   })
 })

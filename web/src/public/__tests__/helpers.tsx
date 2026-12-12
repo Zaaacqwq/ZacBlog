@@ -1,4 +1,20 @@
+import { render } from '@testing-library/react'
+import type { ReactNode } from 'react'
+import LanguageProvider from '../components/LanguageProvider'
+import { LANGUAGE_KEY } from '../lib/language'
 import { renderRoutes } from '../../test/renderRoutes'
+import type { Locale } from '../lib/translations'
+
+/** 像读者之前选过一样，把语言存到 localStorage（jsdom 的 navigator.language 是 en-US） */
+export function setLanguage(locale: Locale) {
+  localStorage.setItem(LANGUAGE_KEY, locale)
+}
+
+/** 单独渲染前台组件（不经过 PublicLayout）时套上语言 Provider */
+export function renderWithLanguage(ui: ReactNode, locale: Locale = 'zh') {
+  setLanguage(locale)
+  return render(<LanguageProvider>{ui}</LanguageProvider>)
+}
 
 export function ok(data: unknown, status = 200) {
   return new Response(JSON.stringify({ code: status, msg: status === 200 ? '操作成功' : 'error', data }), { status })

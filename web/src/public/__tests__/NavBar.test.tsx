@@ -1,9 +1,10 @@
 import { fireEvent, screen, within } from '@testing-library/react'
 import { THEME_STORAGE_KEY } from '../../shared/theme'
 import { mockSystemTheme } from '../../test/systemTheme'
-import { mockApi, renderAt } from './helpers'
+import { mockApi, renderAt, setLanguage } from './helpers'
 
 let system: ReturnType<typeof mockSystemTheme>
+beforeEach(() => setLanguage('zh'))
 afterEach(() => {
   system.restore()
   vi.unstubAllGlobals()
@@ -56,5 +57,17 @@ describe('NavBar theme toggle', () => {
     // 菜单不会因为切换主题而收起，桌面按钮显示同一个选择
     expect(screen.getByRole('navigation', { name: '移动端导航' })).toBeInTheDocument()
     expect(screen.getAllByRole('button', { name: '主题：深色，点击切换为跟随系统' })).toHaveLength(2)
+    // 和中 / EN 按钮在同一行
+    expect(within(menu).getByRole('button', { name: '切换到英文' })).toBeInTheDocument()
+  })
+
+  it('follows the 中 / EN choice for its labels', async () => {
+    system = mockSystemTheme('light')
+    setLanguage('en')
+    mockApi()
+    renderAt('/about')
+    const toggle = await screen.findByRole('button', { name: 'Theme: System, click to switch to Light' })
+    fireEvent.click(screen.getByRole('button', { name: 'Switch to Chinese' }))
+    expect(toggle).toHaveAccessibleName('主题：跟随系统，点击切换为浅色')
   })
 })

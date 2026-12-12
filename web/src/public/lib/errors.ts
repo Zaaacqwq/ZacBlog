@@ -1,13 +1,18 @@
 import { ApiError } from '../../shared/api'
+import type { ErrorKey } from './translations'
 
-/** 把接口错误翻成给读者看的提示；403 的 msg 是通用提示，直接展示即可（docs/api.md 第 4 节） */
-export function describeError(error: unknown): string {
+/**
+ * 把接口错误归成一种情况，由界面按当前语言显示自己的提示（docs/api.md 第 4 节）。
+ * 不展示服务器的 msg：服务器只有中文，而且 403 的原因本来就不该透露。
+ */
+export function describeError(error: unknown): ErrorKey {
   if (error instanceof ApiError) {
-    if (error.status === 429) return '发得太频繁了，请稍后再试。'
-    if (error.status === 403) return error.message || '暂时无法发表，请联系博主。'
-    if (error.status === 404) return '文章不存在或已下线。'
-    if (error.status >= 500) return '服务器开小差了，请稍后再试。'
-    return error.message || '提交失败，请检查后重试。'
+    if (error.status === 429) return 'tooFrequent'
+    if (error.status === 403) return 'blocked'
+    if (error.status === 404) return 'notFound'
+    if (error.status >= 500) return 'server'
+    if (error.status === 400) return 'invalid'
+    return 'failed'
   }
-  return '网络异常，请稍后再试。'
+  return 'network'
 }

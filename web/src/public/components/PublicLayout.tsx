@@ -1,6 +1,7 @@
 import { useEffect, type ReactNode } from 'react'
 import { Outlet, useLocation } from 'react-router-dom'
 import Footer from './Footer'
+import LanguageProvider from './LanguageProvider'
 import NavBar from './NavBar'
 import '../public.css'
 
@@ -12,13 +13,15 @@ export default function PublicLayout() {
   }, [pathname])
 
   return (
-    <div className="public-shell">
-      <NavBar />
-      <main className="public-main">
-        <Outlet />
-      </main>
-      <Footer />
-    </div>
+    <LanguageProvider>
+      <div className="public-shell">
+        <NavBar />
+        <main className="public-main">
+          <Outlet />
+        </main>
+        <Footer />
+      </div>
+    </LanguageProvider>
   )
 }
 

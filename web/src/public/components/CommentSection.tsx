@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { writeStorage } from '../../shared/storage'
 import { publicApi, type Comment, type CommentTarget } from '../api'
 import { formatDateTime, resolveFileUrl } from '../lib/content'
+import { useT } from '../lib/language'
 import { useApi } from '../lib/useApi'
 import CommentForm from './CommentForm'
 import Icon from './Icon'
@@ -29,10 +30,12 @@ interface Props {
 }
 
 export default function CommentSection({ target, highlightId, formPlacement = 'inline' }: Props) {
+  const t = useT().comments
   // null 表示“按 highlightId 找所在的那一页”，找到后停在那一页
   const [requestedPage, setRequestedPage] = useState<number | null>(highlightId ? null : 1)
   const [replying, setReplying] = useState<number | null>(null)
-  const [notice, setNotice] = useState<string | null>(null)
+  // 存提示的种类，切换语言时跟着换
+  const [notice, setNotice] = useState<'posted' | 'submitted' | null>(null)
   const [liked, setLiked] = useState(loadLiked)
   const [likeCounts, setLikeCounts] = useState<Record<number, number>>({})
   const targetKey = target.kind === 'article' ? `article-${target.articleId}` : 'messages'
@@ -51,7 +54,7 @@ export default function CommentSection({ target, highlightId, formPlacement = 'i
 
   function onPosted(created: Comment | null) {
     setReplying(null)
-    setNotice(created ? '发表成功，谢谢！' : '已提交。')
+    setNotice(created ? 'posted' : 'submitted')
     if (requestedPage === 1) list.reload()
     else setRequestedPage(1)
   }
@@ -81,7 +84,7 @@ export default function CommentSection({ target, highlightId, formPlacement = 'i
         type="button"
         className={`like-btn${on ? ' liked' : ''}`}
         aria-pressed={on}
-        aria-label={on ? '取消点赞' : '点赞'}
+        aria-label={on ? t.unlike : t.like}
         onClick={() => toggleLike(c)}
       >
         <Icon name={on ? 'heartFill' : 'heart'} />
@@ -97,7 +100,7 @@ export default function CommentSection({ target, highlightId, formPlacement = 'i
         target={target}
         parentId={c.id}
         replyTo={c.nickname}
-        submitLabel="Reply"
+        submitLabel={t.reply}
         onPosted={onPosted}
         onCancel={() => setReplying(null)}
         key={`reply-${floorId}-${c.id}`}
@@ -116,7 +119,7 @@ export default function CommentSection({ target, highlightId, formPlacement = 'i
     return (
       <>
         <strong className="comment-name">{name}</strong>
-        {c.fromAdmin && <span className="badge">博主</span>}
+        {c.fromAdmin && <span className="badge">{t.adminBadge}</span>}
       </>
     )
   }
@@ -124,7 +127,7 @@ export default function CommentSection({ target, highlightId, formPlacement = 'i
   const form = (
     <CommentForm
       target={target}
-      submitLabel={target.kind === 'message' ? 'Publish Message' : 'Publish Comment'}
+      submitLabel={target.kind === 'message' ? t.publishMessage : t.publishComment}
       onPosted={onPosted}
     />
   )
@@ -141,18 +144,18 @@ export default function CommentSection({ target, highlightId, formPlacement = 'i
       <section className="card comment-list-card">
         {formPlacement === 'inline' && (
           <div className="comment-composer inline">
-            <h2 className="section-title">Comments</h2>
+            <h2 className="section-title">{t.title}</h2>
             <ComposerHeader />
             {form}
           </div>
         )}
         {notice && (
           <p className="form-success" role="status">
-            {notice}
+            {t[notice]}
           </p>
         )}
-        {list.error ? <p className="empty">评论加载失败，请稍后刷新。</p> : null}
-        {!list.loading && !list.error && rows.length === 0 && <p className="empty">还没有人说话，来坐沙发吧。</p>}
+        {list.error ? <p className="empty">{t.loadError}</p> : null}
+        {!list.loading && !list.error && rows.length === 0 && <p className="empty">{t.empty}</p>}
         <ol className="comment-list">
           {rows.map((c, index) => (
             <li
@@ -172,7 +175,7 @@ export default function CommentSection({ target, highlightId, formPlacement = 'i
               <div className="comment-actions">
                 {likeButton(c)}
                 <button type="button" className="reply-btn" onClick={() => setReplying(replying === c.id ? null : c.id)}>
-                  Reply
+                  {t.reply}
                 </button>
               </div>
               {replyForm(c, c.id)}
@@ -193,7 +196,7 @@ export default function CommentSection({ target, highlightId, formPlacement = 'i
                           className="reply-btn"
                           onClick={() => setReplying(replying === r.id ? null : r.id)}
                         >
-                          Reply
+                          {t.reply}
                         </button>
                       </div>
                       {replyForm(r, c.id)}
@@ -233,14 +236,15 @@ async function locatePage(target: CommentTarget, id: number) {
 }
 
 function ComposerHeader() {
+  const t = useT().comments
   return (
     <div className="composer-head">
       <span className="avatar placeholder">
         <Icon name="user" />
       </span>
       <div>
-        <div>Anonymous User</div>
-        <small>Share a thought, quick note, or reply.</small>
+        <div>{t.anonymous}</div>
+        <small>{t.composerHint}</small>
       </div>
     </div>
   )

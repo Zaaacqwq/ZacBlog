@@ -12,7 +12,17 @@ export const DARK_QUERY = '(prefers-color-scheme: dark)'
 /** 切换按钮的循环顺序：跟随系统 → 浅色 → 深色 → 跟随系统 */
 export const NEXT_CHOICE: Record<ThemeChoice, ThemeChoice> = { system: 'light', light: 'dark', dark: 'system' }
 
-export const CHOICE_LABEL: Record<ThemeChoice, string> = { system: '跟随系统', light: '浅色', dark: '深色' }
+/** 切换按钮的文案；前台按中 / EN 传入翻译，后台用默认的中文 */
+export interface ThemeLabels {
+  choice: Record<ThemeChoice, string>
+  /** aria-label / title：当前选择和点击后会切到的选择 */
+  toggle: (current: string, next: string) => string
+}
+
+export const DEFAULT_THEME_LABELS: ThemeLabels = {
+  choice: { system: '跟随系统', light: '浅色', dark: '深色' },
+  toggle: (current, next) => `主题：${current}，点击切换为${next}`,
+}
 
 export function isThemeChoice(value: unknown): value is ThemeChoice {
   return value === 'light' || value === 'dark' || value === 'system'

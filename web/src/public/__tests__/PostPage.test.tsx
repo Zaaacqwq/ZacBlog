@@ -1,6 +1,8 @@
 import { act, fireEvent, screen, waitFor, within } from '@testing-library/react'
-import { fail, mockApi, ok, renderAt } from './helpers'
+import { fail, mockApi, ok, renderAt, setLanguage } from './helpers'
 
+// 这些用例按中文界面写；英文和切换见 language.test.tsx
+beforeEach(() => setLanguage('zh'))
 afterEach(() => {
   vi.unstubAllGlobals()
   localStorage.clear()
@@ -113,7 +115,7 @@ describe('PostPage', () => {
     await waitFor(() => expect(like).toHaveTextContent('3'))
     expect(fetchMock).toHaveBeenCalledWith('/api/public/comments/11/like', expect.objectContaining({ method: 'POST' }))
 
-    fireEvent.click(within(document.getElementById('comment-11')!).getAllByRole('button', { name: 'Reply' })[0])
+    fireEvent.click(within(document.getElementById('comment-11')!).getAllByRole('button', { name: '回复' })[0])
     expect(screen.getByPlaceholderText('回复 @读者甲')).toBeInTheDocument()
   })
 

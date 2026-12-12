@@ -2,16 +2,21 @@ import { useState, type FormEvent } from 'react'
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom'
 import ThemeToggle from '../../shared/ThemeToggle'
 import logo from '../assets/logo.png'
+import { useT } from '../lib/language'
+import type { Messages } from '../lib/translations'
 import Icon, { type IconName } from './Icon'
+import LanguageToggle from './LanguageToggle'
 
-const MENU: { to: string; label: string; icon: IconName }[] = [
-  { to: '/', label: 'Home', icon: 'home' },
-  { to: '/notes', label: 'Notes', icon: 'pen' },
-  { to: '/messages', label: 'Comments', icon: 'chat' },
-  { to: '/about', label: 'About', icon: 'user' },
+const MENU: { to: string; label: keyof Messages['nav']; icon: IconName }[] = [
+  { to: '/', label: 'home', icon: 'home' },
+  { to: '/notes', label: 'notes', icon: 'pen' },
+  { to: '/messages', label: 'messages', icon: 'chat' },
+  { to: '/about', label: 'about', icon: 'user' },
 ]
 
 export default function NavBar() {
+  const messages = useT()
+  const t = messages.nav
   const navigate = useNavigate()
   const location = useLocation()
   const [keyword, setKeyword] = useState('')
@@ -31,8 +36,8 @@ export default function NavBar() {
       <Icon name="search" />
       <input
         type="search"
-        aria-label="搜索文章"
-        placeholder="Search articles"
+        aria-label={t.searchLabel}
+        placeholder={t.searchPlaceholder}
         value={keyword}
         onChange={(e) => setKeyword(e.target.value)}
       />
@@ -42,7 +47,7 @@ export default function NavBar() {
   const links = MENU.map((item) => (
     <NavLink key={item.to} to={item.to} end={item.to === '/'} onClick={() => setOpen(false)}>
       <Icon name={item.icon} />
-      {item.label}
+      {t[item.label]}
     </NavLink>
   ))
 
@@ -50,27 +55,28 @@ export default function NavBar() {
     <header className={`site-nav${onHero ? ' on-hero' : ''}`}>
       <Link className="brand" to="/">
         <span className="brand-badge">
-          <img src={logo} alt="Zac Blog logo" />
+          <img src={logo} alt={t.logoAlt} />
         </span>
         <span className="brand-copy">
           <strong>Zac Blog</strong>
-          <small>notes, builds, and essays</small>
+          <small>{t.tagline}</small>
         </span>
       </Link>
-      <nav className="nav-menu" aria-label="主导航">
+      <nav className="nav-menu" aria-label={t.mainNav}>
         {links}
       </nav>
       <div className="nav-right">
         {search}
-        <ThemeToggle className="nav-theme" />
+        <ThemeToggle className="nav-theme" labels={messages.theme} />
+        <LanguageToggle />
         {/* 只有博主登录后台；读者不需要注册或登录 */}
         <Link className="nav-login" to="/admin/login">
-          Login
+          {t.login}
         </Link>
         <button
           className="nav-toggle"
           type="button"
-          aria-label="菜单"
+          aria-label={t.menu}
           aria-expanded={open}
           onClick={() => setOpen((v) => !v)}
         >
@@ -79,10 +85,11 @@ export default function NavBar() {
       </div>
       {open && (
         <div className="nav-mobile">
-          <nav aria-label="移动端导航">{links}</nav>
+          <nav aria-label={t.mobileNav}>{links}</nav>
           {search}
           <div className="nav-mobile-tools">
-            <ThemeToggle className="nav-theme-mobile" showLabel />
+            <ThemeToggle className="nav-theme-mobile" labels={messages.theme} showLabel />
+            <LanguageToggle />
           </div>
         </div>
       )}

@@ -1,4 +1,4 @@
-import { CHOICE_LABEL, NEXT_CHOICE, type ThemeChoice } from './theme'
+import { DEFAULT_THEME_LABELS, NEXT_CHOICE, type ThemeChoice, type ThemeLabels } from './theme'
 import { useTheme } from './useTheme'
 
 // 线框图标（Remix Icon line 系列），24×24、currentColor；不依赖 antd，前台也能用
@@ -14,13 +14,14 @@ interface Props {
   className?: string
   /** 图标旁显示当前选择的文字（移动端菜单里用） */
   showLabel?: boolean
+  labels?: ThemeLabels
 }
 
 /** 主题切换按钮：图标表示当前选择，点击按 跟随系统 → 浅色 → 深色 循环 */
-export default function ThemeToggle({ className, showLabel = false }: Props) {
+export default function ThemeToggle({ className, showLabel = false, labels = DEFAULT_THEME_LABELS }: Props) {
   const { choice, setChoice } = useTheme()
   const next = NEXT_CHOICE[choice]
-  const label = `主题：${CHOICE_LABEL[choice]}，点击切换为${CHOICE_LABEL[next]}`
+  const label = labels.toggle(labels.choice[choice], labels.choice[next])
   return (
     <button
       type="button"
@@ -33,7 +34,7 @@ export default function ThemeToggle({ className, showLabel = false }: Props) {
       <svg className="theme-toggle-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
         <path d={ICON_PATHS[choice]} fill="currentColor" />
       </svg>
-      {showLabel && <span className="theme-toggle-text">{CHOICE_LABEL[choice]}</span>}
+      {showLabel && <span className="theme-toggle-text">{labels.choice[choice]}</span>}
     </button>
   )
 }
