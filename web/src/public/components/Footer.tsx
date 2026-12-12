@@ -1,8 +1,11 @@
+import { useT } from '../lib/language'
+
 export default function Footer() {
+  const t = useT()
   return (
     <footer className="site-footer">
       <div className="footer-mark">Zac Blog</div>
-      <span>Copyright © 2023-{new Date().getFullYear()} Zac. Essays, notes, and code.</span>
+      <span>{t.footer.copyright(new Date().getFullYear())}</span>
     </footer>
   )
 }

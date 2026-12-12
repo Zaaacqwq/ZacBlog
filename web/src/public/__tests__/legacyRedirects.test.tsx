@@ -1,12 +1,16 @@
 import { screen, waitFor } from '@testing-library/react'
-import { mockApi, renderAt } from './helpers'
+import { mockApi, renderAt, setLanguage } from './helpers'
 import { PRELOAD_TIMEOUT, preloadAdminRoutes } from '../../test/preloadAdmin'
 
 beforeAll(preloadAdminRoutes, PRELOAD_TIMEOUT)
 
-afterEach(() => vi.unstubAllGlobals())
+afterEach(() => {
+  vi.unstubAllGlobals()
+  localStorage.clear()
+})
 beforeEach(() => {
   mockApi()
+  setLanguage('zh')
 })
 
 // 旧 URL 跳转表，和任务说明一一对应
