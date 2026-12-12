@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom'
+import ThemeToggle from '../../shared/ThemeToggle'
 import logo from '../assets/logo.png'
 import { useT } from '../lib/language'
 import type { Messages } from '../lib/translations'
@@ -14,7 +15,8 @@ const MENU: { to: string; label: keyof Messages['nav']; icon: IconName }[] = [
 ]
 
 export default function NavBar() {
-  const t = useT().nav
+  const messages = useT()
+  const t = messages.nav
   const navigate = useNavigate()
   const location = useLocation()
   const [keyword, setKeyword] = useState('')
@@ -65,6 +67,7 @@ export default function NavBar() {
       </nav>
       <div className="nav-right">
         {search}
+        <ThemeToggle className="nav-theme" labels={messages.theme} />
         <LanguageToggle />
         {/* 只有博主登录后台；读者不需要注册或登录 */}
         <Link className="nav-login" to="/admin/login">
@@ -84,7 +87,10 @@ export default function NavBar() {
         <div className="nav-mobile">
           <nav aria-label={t.mobileNav}>{links}</nav>
           {search}
-          <LanguageToggle />
+          <div className="nav-mobile-tools">
+            <ThemeToggle className="nav-theme-mobile" labels={messages.theme} showLabel />
+            <LanguageToggle />
+          </div>
         </div>
       )}
     </header>

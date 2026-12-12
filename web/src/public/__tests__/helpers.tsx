@@ -1,9 +1,8 @@
 import { render } from '@testing-library/react'
 import type { ReactNode } from 'react'
-import { RouterProvider, createMemoryRouter } from 'react-router-dom'
-import { routes } from '../../routes'
 import LanguageProvider from '../components/LanguageProvider'
 import { LANGUAGE_KEY } from '../lib/language'
+import { renderRoutes } from '../../test/renderRoutes'
 import type { Locale } from '../lib/translations'
 
 /** 像读者之前选过一样，把语言存到 localStorage（jsdom 的 navigator.language 是 en-US） */
@@ -42,7 +41,5 @@ export function mockApi(handlers: Record<string, Handler | unknown> = {}) {
 }
 
 export function renderAt(path: string) {
-  const router = createMemoryRouter(routes, { initialEntries: [path] })
-  render(<RouterProvider router={router} />)
-  return router
+  return renderRoutes(path).router
 }

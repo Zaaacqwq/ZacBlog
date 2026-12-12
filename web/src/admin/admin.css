@@ -1,4 +1,73 @@
 /* 后台外观沿用旧若依后台（frontend/src/layout、assets/styles/sidebar.scss、views/login.vue） */
+
+/* 颜色变量：浅色是原来的值；深色在 [data-theme='dark'] 下，antd 组件本身由 AdminRoot 的 darkAlgorithm 负责 */
+:root {
+  --admin-ink: #1b202b;
+  --admin-ink-soft: #4b5361;
+  --admin-ink-secondary: #5a6474;
+  --admin-ink-muted: rgba(0, 0, 0, 0.45);
+  --admin-ink-faint: #999;
+  --admin-hover: rgba(0, 0, 0, 0.025);
+  --admin-glow: rgba(183, 146, 82, 0.16);
+  --admin-bg-top: #f6f1e8;
+  --admin-bg-mid: #eef1f5;
+  --admin-bg-bottom: #ecf1f7;
+  --admin-line: rgba(23, 32, 51, 0.08);
+  --admin-line-soft: rgba(23, 32, 51, 0.06);
+  --admin-navbar-bg: rgba(255, 252, 245, 0.76);
+  --admin-surface: rgba(255, 252, 245, 0.92);
+  --admin-tags-bg-top: rgba(242, 244, 248, 0.96);
+  --admin-tags-bg-bottom: rgba(231, 235, 241, 0.84);
+  --admin-tags-inset: rgba(255, 255, 255, 0.7);
+  --admin-tag-bg-top: rgba(255, 255, 255, 0.52);
+  --admin-tag-bg-bottom: rgba(236, 240, 245, 0.9);
+  --admin-tag-ink-hover: #1d2433;
+  --admin-tag-ink-active: #111827;
+  --admin-tag-active-bg: rgba(255, 252, 245, 0.98);
+  --admin-tag-active-inset: rgba(255, 255, 255, 0.82);
+  --admin-preview-line: #d9d9d9;
+  --admin-preview-bg: #fff;
+  --admin-code-bg: #f6f8fa;
+  --admin-login-bg: #fff;
+  --admin-login-title: #707070;
+  --admin-chart-grid: #e8ebf0;
+  --admin-chart-text: #8a94a6;
+  --admin-bar-track: #eef1f5;
+}
+[data-theme='dark'] {
+  --admin-ink: rgba(255, 255, 255, 0.85);
+  --admin-ink-soft: #b4bccb;
+  --admin-ink-secondary: #9aa4b5;
+  --admin-ink-muted: rgba(255, 255, 255, 0.5);
+  --admin-ink-faint: #8c8c8c;
+  --admin-hover: rgba(255, 255, 255, 0.06);
+  --admin-glow: rgba(183, 146, 82, 0.1);
+  --admin-bg-top: #16171b;
+  --admin-bg-mid: #111317;
+  --admin-bg-bottom: #0f1216;
+  --admin-line: rgba(255, 255, 255, 0.08);
+  --admin-line-soft: rgba(255, 255, 255, 0.07);
+  --admin-navbar-bg: rgba(28, 30, 35, 0.8);
+  --admin-surface: rgba(24, 26, 30, 0.94);
+  --admin-tags-bg-top: rgba(32, 35, 41, 0.96);
+  --admin-tags-bg-bottom: rgba(26, 29, 34, 0.9);
+  --admin-tags-inset: rgba(255, 255, 255, 0.04);
+  --admin-tag-bg-top: rgba(255, 255, 255, 0.03);
+  --admin-tag-bg-bottom: rgba(255, 255, 255, 0.07);
+  --admin-tag-ink-hover: #e6e9ef;
+  --admin-tag-ink-active: #f5f7fa;
+  --admin-tag-active-bg: rgba(44, 47, 55, 0.98);
+  --admin-tag-active-inset: rgba(255, 255, 255, 0.06);
+  --admin-preview-line: #424242;
+  --admin-preview-bg: #141414;
+  --admin-code-bg: #1f1f1f;
+  --admin-login-bg: #1f1f1f;
+  --admin-login-title: #b0b0b0;
+  --admin-chart-grid: #2c313a;
+  --admin-chart-text: #8a94a6;
+  --admin-bar-track: #2a2f38;
+}
+
 /* 去掉浏览器默认的 body 外边距，否则登录页和布局四周会有一圈白边 */
 body:has(.admin-root) {
   margin: 0;
@@ -6,7 +75,7 @@ body:has(.admin-root) {
 .admin-root {
   min-height: 100vh;
   font-family: -apple-system, BlinkMacSystemFont, 'Helvetica Neue', 'PingFang SC', 'Microsoft YaHei', Arial, sans-serif;
-  color: #1b202b;
+  color: var(--admin-ink);
 }
 
 .app-wrapper {
@@ -16,8 +85,8 @@ body:has(.admin-root) {
   min-height: 100vh;
   width: 100%;
   background:
-    radial-gradient(circle at top left, rgba(183, 146, 82, 0.16), transparent 20%),
-    linear-gradient(180deg, #f6f1e8 0%, #eef1f5 40%, #ecf1f7 100%);
+    radial-gradient(circle at top left, var(--admin-glow), transparent 20%),
+    linear-gradient(180deg, var(--admin-bg-top) 0%, var(--admin-bg-mid) 40%, var(--admin-bg-bottom) 100%);
 }
 
 /* 侧栏 */
@@ -134,8 +203,8 @@ body:has(.admin-root) {
   height: 64px;
   display: flex;
   align-items: center;
-  background: rgba(255, 252, 245, 0.76);
-  border: 1px solid rgba(23, 32, 51, 0.08);
+  background: var(--admin-navbar-bg);
+  border: 1px solid var(--admin-line);
   border-radius: 22px;
   backdrop-filter: blur(18px);
   box-shadow: 0 18px 48px rgba(18, 27, 43, 0.08);
@@ -146,13 +215,13 @@ body:has(.admin-root) {
   border: none;
   background: none;
   font-size: 20px;
-  color: #4b5361;
+  color: var(--admin-ink-soft);
   cursor: pointer;
   border-radius: 22px 0 0 22px;
   transition: background 0.3s;
 }
 .hamburger-container:hover {
-  background: rgba(0, 0, 0, 0.025);
+  background: var(--admin-hover);
 }
 .breadcrumb-container {
   font-size: 14px;
@@ -174,8 +243,23 @@ body:has(.admin-root) {
   border: none;
   background: none;
   cursor: pointer;
-  color: #4b5361;
+  color: var(--admin-ink-soft);
   font-size: 14px;
+}
+/* 主题切换：和左边的汉堡按钮同样的颜色和悬停效果 */
+.admin-theme-toggle {
+  width: 36px;
+  height: 36px;
+  margin-right: 8px;
+  border: none;
+  border-radius: 10px;
+  background: none;
+  font-size: 18px;
+  color: var(--admin-ink-soft);
+  transition: background 0.3s;
+}
+.admin-theme-toggle:hover {
+  background: var(--admin-hover);
 }
 .avatar-wrapper .ant-avatar {
   border-radius: 10px;
@@ -185,10 +269,10 @@ body:has(.admin-root) {
 .tags-view-container {
   height: 54px;
   padding: 8px 14px 0;
-  background: linear-gradient(180deg, rgba(242, 244, 248, 0.96) 0%, rgba(231, 235, 241, 0.84) 100%);
-  border: 1px solid rgba(23, 32, 51, 0.08);
+  background: linear-gradient(180deg, var(--admin-tags-bg-top) 0%, var(--admin-tags-bg-bottom) 100%);
+  border: 1px solid var(--admin-line);
   border-radius: 20px 20px 14px 14px;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7), 0 16px 36px rgba(18, 27, 43, 0.06);
+  box-shadow: inset 0 1px 0 var(--admin-tags-inset), 0 16px 36px rgba(18, 27, 43, 0.06);
 }
 .tags-view-wrapper {
   height: 100%;
@@ -208,10 +292,10 @@ body:has(.admin-root) {
   padding: 0 16px;
   font-size: 12px;
   font-weight: 600;
-  color: #5a6474;
+  color: var(--admin-ink-secondary);
   text-decoration: none;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.52) 0%, rgba(236, 240, 245, 0.9) 100%);
-  border: 1px solid rgba(23, 32, 51, 0.08);
+  background: linear-gradient(180deg, var(--admin-tag-bg-top) 0%, var(--admin-tag-bg-bottom) 100%);
+  border: 1px solid var(--admin-line);
   border-bottom: none;
   border-radius: 16px 16px 0 0;
   transition: transform 0.18s ease, background 0.18s ease, color 0.18s ease;
@@ -220,13 +304,13 @@ body:has(.admin-root) {
   margin-left: 0;
 }
 .tags-view-item:hover {
-  color: #1d2433;
+  color: var(--admin-tag-ink-hover);
   transform: translateY(-1px);
 }
 .tags-view-item.active {
-  color: #111827;
-  background: rgba(255, 252, 245, 0.98);
-  box-shadow: 0 -1px 0 rgba(255, 255, 255, 0.82), 0 16px 24px rgba(18, 27, 43, 0.08);
+  color: var(--admin-tag-ink-active);
+  background: var(--admin-tag-active-bg);
+  box-shadow: 0 -1px 0 var(--admin-tag-active-inset), 0 16px 24px rgba(18, 27, 43, 0.08);
 }
 .tag-close {
   font-size: 10px;
@@ -245,8 +329,8 @@ body:has(.admin-root) {
 /* 页面容器 */
 .app-container {
   padding: 20px;
-  background: rgba(255, 252, 245, 0.92);
-  border: 1px solid rgba(23, 32, 51, 0.06);
+  background: var(--admin-surface);
+  border: 1px solid var(--admin-line-soft);
   border-radius: 20px;
   box-shadow: 0 16px 36px rgba(18, 27, 43, 0.05);
 }
@@ -270,8 +354,8 @@ body:has(.admin-root) {
   align-items: center;
   justify-content: space-between;
   padding: 22px 24px;
-  background: rgba(255, 252, 245, 0.92);
-  border: 1px solid rgba(23, 32, 51, 0.06);
+  background: var(--admin-surface);
+  border: 1px solid var(--admin-line-soft);
   border-radius: 20px;
   box-shadow: 0 16px 36px rgba(18, 27, 43, 0.05);
 }
@@ -279,7 +363,7 @@ body:has(.admin-root) {
   font-size: 44px;
 }
 .card-panel-text {
-  color: rgba(0, 0, 0, 0.45);
+  color: var(--admin-ink-muted);
   font-size: 15px;
   text-align: right;
 }
@@ -288,7 +372,7 @@ body:has(.admin-root) {
   margin-top: 6px;
   font-size: 22px;
   font-weight: 700;
-  color: #1b202b;
+  color: var(--admin-ink);
 }
 .chart-wrapper h3 {
   margin: 0 0 12px;
@@ -298,7 +382,7 @@ body:has(.admin-root) {
   display: flex;
   gap: 16px;
   font-size: 12px;
-  color: #5a6474;
+  color: var(--admin-ink-secondary);
   margin-bottom: 8px;
 }
 .chart-legend i {
@@ -324,9 +408,9 @@ body:has(.admin-root) {
   max-height: 640px;
   overflow: auto;
   padding: 8px 16px;
-  border: 1px solid #d9d9d9;
+  border: 1px solid var(--admin-preview-line);
   border-radius: 8px;
-  background: #fff;
+  background: var(--admin-preview-bg);
   line-height: 1.7;
 }
 .md-preview img {
@@ -334,7 +418,7 @@ body:has(.admin-root) {
 }
 .md-preview pre {
   padding: 12px;
-  background: #f6f8fa;
+  background: var(--admin-code-bg);
   border-radius: 6px;
   overflow: auto;
 }
@@ -351,13 +435,13 @@ body:has(.admin-root) {
 .login-form {
   width: 400px;
   padding: 25px 25px 5px;
-  background: #fff;
+  background: var(--admin-login-bg);
   border-radius: 6px;
 }
 .login-form .title {
   margin: 0 auto 30px;
   text-align: center;
-  color: #707070;
+  color: var(--admin-login-title);
   font-size: 18px;
   font-weight: 700;
 }

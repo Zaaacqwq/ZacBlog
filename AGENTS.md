@@ -21,7 +21,8 @@ server/                     Spring Boot 3.5、Java 17、Maven 单模块，包名
 web/                        Vite + React 18 + TypeScript + React Router
   src/public/routes.tsx     前台路由（T4）
   src/admin/routes.tsx      后台路由（T5）
-  src/shared/               共享代码：api client（api.ts）、token 存储（token.ts）
+  src/shared/               共享代码：api client（api.ts）、token 存储（token.ts）、安全的 localStorage 封装（storage.ts）、
+                            浅色/深色主题（theme.ts、ThemeProvider、ThemeToggle；首屏前的初始化脚本在 index.html）
   src/routes.tsx            只负责拼装上面两组路由
 deploy/                     部署：scripts/（服务器上以 zacblog 运行）、bootstrap-root.sh 和
                             root-after-cutover.sh（一次性 root 脚本，主人执行）、test/run.sh（本地桩测试）

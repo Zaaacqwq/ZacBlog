@@ -11,6 +11,8 @@ export interface Messages {
   languageToggle: string
   /** 切换按钮的 aria-label / title */
   switchLanguage: string
+  /** 主题切换按钮的文案（按钮本身在 shared/ThemeToggle，后台不传时用中文默认值） */
+  theme: { choice: { system: string; light: string; dark: string }; toggle: (current: string, next: string) => string }
   nav: {
     home: string
     notes: string
@@ -107,6 +109,10 @@ export interface Messages {
 const zh: Messages = {
   languageToggle: 'EN',
   switchLanguage: '切换到英文',
+  theme: {
+    choice: { system: '跟随系统', light: '浅色', dark: '深色' },
+    toggle: (current, next) => `主题：${current}，点击切换为${next}`,
+  },
   nav: {
     home: '首页',
     notes: '随笔',
@@ -215,6 +221,10 @@ const zh: Messages = {
 const en: Messages = {
   languageToggle: '中',
   switchLanguage: 'Switch to Chinese',
+  theme: {
+    choice: { system: 'System', light: 'Light', dark: 'Dark' },
+    toggle: (current, next) => `Theme: ${current}, click to switch to ${next}`,
+  },
   nav: {
     home: 'Home',
     notes: 'Notes',

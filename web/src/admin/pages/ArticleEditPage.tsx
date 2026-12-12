@@ -229,7 +229,7 @@ function ArticleEditor({ articleId }: { articleId: number | null }) {
                   <a href={fileUrl(f.url)} target="_blank" rel="noreferrer">
                     {f.name}
                   </a>
-                  <span style={{ color: '#999' }}>{formatSize(f.size)}</span>
+                  <span style={{ color: 'var(--admin-ink-faint)' }}>{formatSize(f.size)}</span>
                   <Button
                     type="text"
                     size="small"

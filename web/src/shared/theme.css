@@ -1,0 +1,21 @@
+/* 前台和后台共用的主题切换按钮基础样式。
+   <html data-theme> 的深色底色在 index.html 的内联 <style> 里（首屏前就要生效），和 public.css 的 --page-bg 一致 */
+/* :where() 不加优先级，前台和后台各自的类可以直接覆盖 */
+:where(.theme-toggle) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 0;
+  color: inherit;
+  cursor: pointer;
+}
+.theme-toggle:focus-visible {
+  outline: 2px solid #409eff;
+  outline-offset: 2px;
+}
+.theme-toggle-icon {
+  width: 1em;
+  height: 1em;
+  flex: none;
+}

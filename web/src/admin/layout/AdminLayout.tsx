@@ -18,6 +18,8 @@ import { Avatar, Breadcrumb, Dropdown, Menu, Tooltip } from 'antd'
 import { useEffect, useState, type ReactNode } from 'react'
 import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { UNAUTHORIZED_EVENT } from '../../shared/api'
+import { readStorage, writeStorage } from '../../shared/storage'
+import ThemeToggle from '../../shared/ThemeToggle'
 import { clearToken } from '../../shared/token'
 import { adminApi, fileUrl, type Me } from '../api'
 import logo from '../assets/logo.png'
@@ -46,7 +48,7 @@ const HOME_TAG: TagView = { path: '/admin', title: '首页' }
 export default function AdminLayout() {
   const location = useLocation()
   const navigate = useNavigate()
-  const [collapsed, setCollapsed] = useState(() => localStorage.getItem('zacblog_sidebar') === 'closed')
+  const [collapsed, setCollapsed] = useState(() => readStorage('zacblog_sidebar') === 'closed')
   const [tags, setTags] = useState<TagView[]>([HOME_TAG])
   const [me, setMe] = useState<Me | null>(null)
 
@@ -73,7 +75,7 @@ export default function AdminLayout() {
 
   const toggle = () => {
     setCollapsed((c) => {
-      localStorage.setItem('zacblog_sidebar', c ? 'opened' : 'closed')
+      writeStorage('zacblog_sidebar', c ? 'opened' : 'closed')
       return !c
     })
   }
@@ -146,6 +148,7 @@ export default function AdminLayout() {
             </button>
             <Breadcrumb className="breadcrumb-container" items={crumbs} />
             <div className="right-menu">
+              <ThemeToggle className="admin-theme-toggle" />
               <Dropdown
                 trigger={['click']}
                 menu={{

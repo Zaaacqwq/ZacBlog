@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { writeStorage } from '../../shared/storage'
 import { publicApi, type Comment, type CommentTarget } from '../api'
 import { formatDateTime, resolveFileUrl } from '../lib/content'
 import { useT } from '../lib/language'
@@ -68,7 +69,7 @@ export default function CommentSection({ target, highlightId, formPlacement = 'i
         const s = new Set(prev)
         if (next) s.add(key)
         else s.delete(key)
-        localStorage.setItem(LIKED_KEY, JSON.stringify([...s]))
+        writeStorage(LIKED_KEY, JSON.stringify([...s]))
         return s
       })
     } catch {
