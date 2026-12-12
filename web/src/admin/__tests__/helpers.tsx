@@ -1,6 +1,4 @@
-import { render } from '@testing-library/react'
-import { RouterProvider, createMemoryRouter } from 'react-router-dom'
-import { routes } from '../../routes'
+import { renderRoutes } from '../../test/renderRoutes'
 
 export interface Call {
   method: string
@@ -31,9 +29,7 @@ export function mockApi(handler: Handler) {
 }
 
 export function renderAt(path: string) {
-  const router = createMemoryRouter(routes, { initialEntries: [path] })
-  render(<RouterProvider router={router} />)
-  return router
+  return renderRoutes(path).router
 }
 
 export const route = (call: Call) => `${call.method} ${call.url.replace(/\?.*$/, '')}`

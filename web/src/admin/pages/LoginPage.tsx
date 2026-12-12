@@ -2,6 +2,7 @@ import { LockOutlined, SafetyOutlined, UserOutlined } from '@ant-design/icons'
 import { Alert, Button, Checkbox, Form, Input } from 'antd'
 import { useCallback, useEffect, useState } from 'react'
 import { Navigate, useNavigate, useSearchParams } from 'react-router-dom'
+import { readStorage, removeStorage, writeStorage } from '../../shared/storage'
 import { getToken, setToken } from '../../shared/token'
 import { adminApi, errorText, type Captcha } from '../api'
 import bg from '../assets/login-bg.jpg'
@@ -52,8 +53,8 @@ export default function LoginPage() {
         captchaId: captcha.captchaId,
         captchaCode: values.captchaCode.trim(),
       })
-      if (values.rememberMe) localStorage.setItem(REMEMBER_KEY, values.username.trim())
-      else localStorage.removeItem(REMEMBER_KEY)
+      if (values.rememberMe) writeStorage(REMEMBER_KEY, values.username.trim())
+      else removeStorage(REMEMBER_KEY)
       setToken(token)
       navigate(redirect, { replace: true })
     } catch (err) {
@@ -65,7 +66,7 @@ export default function LoginPage() {
     }
   }
 
-  const remembered = localStorage.getItem(REMEMBER_KEY)
+  const remembered = readStorage(REMEMBER_KEY)
 
   return (
     <div className="login" style={{ backgroundImage: `url(${bg})` }}>

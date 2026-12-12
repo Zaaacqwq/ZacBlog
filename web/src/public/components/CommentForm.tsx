@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react'
+import { writeStorage } from '../../shared/storage'
 import { publicApi, type Comment, type CommentTarget } from '../api'
 import { describeError } from '../lib/errors'
 
@@ -68,7 +69,7 @@ export default function CommentForm({
         content: content.trim(),
         homepage: honeypot,
       })
-      localStorage.setItem(PROFILE_KEY, JSON.stringify({ nickname, email, website }))
+      writeStorage(PROFILE_KEY, JSON.stringify({ nickname, email, website }))
       setContent('')
       onPosted(created)
     } catch (e) {

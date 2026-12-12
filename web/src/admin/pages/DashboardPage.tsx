@@ -38,14 +38,14 @@ function LineChart({ data }: { data: Dashboard['last7Days'] }) {
       <svg viewBox={`0 0 ${w} ${h}`} width="100%" role="img" aria-label="最近 7 天新增">
         {ticks.map((t) => (
           <g key={t}>
-            <line x1={pad.l} x2={w - pad.r} y1={y(t)} y2={y(t)} stroke="#e8ebf0" />
-            <text x={pad.l - 8} y={y(t) + 4} fontSize="11" textAnchor="end" fill="#8a94a6">
+            <line x1={pad.l} x2={w - pad.r} y1={y(t)} y2={y(t)} style={{ stroke: 'var(--admin-chart-grid)' }} />
+            <text x={pad.l - 8} y={y(t) + 4} fontSize="11" textAnchor="end" style={{ fill: 'var(--admin-chart-text)' }}>
               {t}
             </text>
           </g>
         ))}
         {data.map((d, i) => (
-          <text key={d.date} x={x(i)} y={h - 8} fontSize="11" textAnchor="middle" fill="#8a94a6">
+          <text key={d.date} x={x(i)} y={h - 8} fontSize="11" textAnchor="middle" style={{ fill: 'var(--admin-chart-text)' }}>
             {d.date.slice(5)}
           </text>
         ))}
@@ -80,7 +80,7 @@ function BarList({ data, color }: { data: { name: string; count: number }[]; col
           <span style={{ width: 80, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
             {d.name}
           </span>
-          <div style={{ flex: 1, background: '#eef1f5', borderRadius: 4, height: 14 }}>
+          <div style={{ flex: 1, background: 'var(--admin-bar-track)', borderRadius: 4, height: 14 }}>
             <div style={{ width: `${(d.count / max) * 100}%`, background: color, height: '100%', borderRadius: 4 }} />
           </div>
           <span style={{ width: 28, textAlign: 'right' }}>{d.count}</span>

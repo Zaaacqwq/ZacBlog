@@ -1,13 +1,16 @@
+import { readStorage, removeStorage, writeStorage } from './storage'
+
 const TOKEN_KEY = 'zacblog_admin_token'
 
+/** 存储不可用时读不到 token，按匿名访问处理 */
 export function getToken(): string | null {
-  return localStorage.getItem(TOKEN_KEY)
+  return readStorage(TOKEN_KEY)
 }
 
 export function setToken(token: string): void {
-  localStorage.setItem(TOKEN_KEY, token)
+  writeStorage(TOKEN_KEY, token)
 }
 
 export function clearToken(): void {
-  localStorage.removeItem(TOKEN_KEY)
+  removeStorage(TOKEN_KEY)
 }

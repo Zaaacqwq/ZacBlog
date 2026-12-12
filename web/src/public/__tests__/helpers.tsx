@@ -1,6 +1,4 @@
-import { render } from '@testing-library/react'
-import { RouterProvider, createMemoryRouter } from 'react-router-dom'
-import { routes } from '../../routes'
+import { renderRoutes } from '../../test/renderRoutes'
 
 export function ok(data: unknown, status = 200) {
   return new Response(JSON.stringify({ code: status, msg: status === 200 ? '操作成功' : 'error', data }), { status })
@@ -27,7 +25,5 @@ export function mockApi(handlers: Record<string, Handler | unknown> = {}) {
 }
 
 export function renderAt(path: string) {
-  const router = createMemoryRouter(routes, { initialEntries: [path] })
-  render(<RouterProvider router={router} />)
-  return router
+  return renderRoutes(path).router
 }

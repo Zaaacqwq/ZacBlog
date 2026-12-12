@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom'
+import ThemeToggle from '../../shared/ThemeToggle'
 import logo from '../assets/logo.png'
 import Icon, { type IconName } from './Icon'
 
@@ -61,6 +62,7 @@ export default function NavBar() {
       </nav>
       <div className="nav-right">
         {search}
+        <ThemeToggle className="nav-theme" />
         {/* 只有博主登录后台；读者不需要注册或登录 */}
         <Link className="nav-login" to="/admin/login">
           Login
@@ -79,6 +81,9 @@ export default function NavBar() {
         <div className="nav-mobile">
           <nav aria-label="移动端导航">{links}</nav>
           {search}
+          <div className="nav-mobile-tools">
+            <ThemeToggle className="nav-theme-mobile" showLabel />
+          </div>
         </div>
       )}
     </header>

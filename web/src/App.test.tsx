@@ -1,13 +1,12 @@
-import { render, screen } from '@testing-library/react'
-import { RouterProvider, createMemoryRouter } from 'react-router-dom'
-import { routes } from './routes'
+import { act, fireEvent, screen, within } from '@testing-library/react'
 import { PRELOAD_TIMEOUT, preloadAdminRoutes } from './test/preloadAdmin'
+import { renderRoutes } from './test/renderRoutes'
+import { mockSystemTheme } from './test/systemTheme'
 
 beforeAll(preloadAdminRoutes, PRELOAD_TIMEOUT)
 
 function renderAt(path: string) {
-  const router = createMemoryRouter(routes, { initialEntries: [path] })
-  render(<RouterProvider router={router} />)
+  return renderRoutes(path)
 }
 
 describe('routes', () => {
@@ -29,5 +28,33 @@ describe('routes', () => {
     renderAt('/admin')
     expect(await screen.findByText('Zac Admin System')).toBeInTheDocument()
     vi.unstubAllGlobals()
+  })
+
+  it('shares one saved theme between the public site and the admin, and keeps it after a reload', async () => {
+    const system = mockSystemTheme('light')
+    try {
+      const { router, unmount } = renderAt('/about')
+      const nav = await screen.findByRole('banner')
+      fireEvent.click(within(nav).getByRole('button', { name: /^主题：/ })) // system → light
+      fireEvent.click(within(nav).getByRole('button', { name: /^主题：/ })) // light → dark
+      expect(document.documentElement.dataset.theme).toBe('dark')
+
+      // 同一个页面里进入后台登录页：还是深色，后台的按钮显示同一个选择
+      act(() => {
+        void router.navigate('/admin/login')
+      })
+      expect(await screen.findByText('Zac Admin System')).toBeInTheDocument()
+      expect(document.documentElement.dataset.theme).toBe('dark')
+
+      // “刷新”：卸载后重新挂载，读回保存的选择；系统是浅色也不影响
+      unmount()
+      document.documentElement.removeAttribute('data-theme')
+      renderAt('/')
+      // 首页大图里还有一个 header，直接找按钮（移动端菜单没展开时只有一个）
+      expect(await screen.findByRole('button', { name: /^主题：/ })).toHaveAccessibleName('主题：深色，点击切换为跟随系统')
+      expect(document.documentElement.dataset.theme).toBe('dark')
+    } finally {
+      system.restore()
+    }
   })
 })
