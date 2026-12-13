@@ -38,12 +38,13 @@ Element.prototype.scrollIntoView = () => {}
 // 前台的旧 URL 跳转测试（/login、/index）也会落到后台路由上
 configure({ asyncUtilTimeout: 5000 })
 
-// 主题写在 <html> 和 localStorage 上，不能漏到下一个用例
+// 主题和中 / EN 写在 <html> 和 localStorage 上，不能漏到下一个用例
 afterEach(() => {
   document.documentElement.removeAttribute('data-theme')
   document.documentElement.style.colorScheme = ''
   try {
     window.localStorage.removeItem('zacblog_theme')
+    window.localStorage.removeItem('zacblog_lang')
   } catch {
     // 用例自己屏蔽了存储时由它负责恢复
   }

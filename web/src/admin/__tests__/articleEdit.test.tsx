@@ -1,6 +1,6 @@
 import { act, fireEvent, screen, waitFor } from '@testing-library/react'
 import { clearToken, setToken } from '../../shared/token'
-import { mockApi, renderAt, route, type Call } from './helpers'
+import { mockApi, renderAt, route, setLanguage, type Call } from './helpers'
 import { FIRST_RENDER_TIMEOUT, PRELOAD_TIMEOUT, preloadAdminRoutes } from '../../test/preloadAdmin'
 
 beforeAll(preloadAdminRoutes, PRELOAD_TIMEOUT)
@@ -39,6 +39,7 @@ let pending: Record<string, ReturnType<typeof deferred<Reply>>>
 
 beforeEach(() => {
   setToken('test-only-token')
+  setLanguage('zh')
   pending = { '1': deferred<Reply>(), '2': deferred<Reply>() }
   calls = mockApi((c) => {
     const r = route(c)
@@ -123,6 +124,67 @@ describe('article editor on a phone', () => {
       expect(calls.find((c) => route(c).startsWith('PUT '))?.body).toMatchObject({
         contentMarkdown: '# 文章A\n\n新的一段',
       })
+    },
+    FIRST_RENDER_TIMEOUT,
+  )
+})
+
+describe('article editor language switch (ZB-16)', () => {
+  it(
+    'switches to English in place without reloading the article or losing the unsaved draft',
+    async () => {
+      calls = mockApi((c) => {
+        const r = route(c)
+        if (r === 'GET /api/admin/me') return { data: { username: 'admin', nickname: 'Zac', avatarUrl: null } }
+        if (r === 'GET /api/admin/categories') return { data: [{ id: 1, name: '前端', articleCount: 1 }] }
+        if (r === 'GET /api/admin/tags') return { data: [{ id: 2, name: '随想', articleCount: 1 }] }
+        if (r === 'GET /api/admin/articles/1') return { data: article(1, '文章A') }
+        if (r === 'PUT /api/admin/articles/1') return { data: article(1, 'saved') }
+      })
+      renderAt('/admin/articles/1/edit')
+      const title = (await screen.findByPlaceholderText('文章标题')) as HTMLInputElement
+      await waitFor(() => expect(title.value).toBe('文章A'))
+      const body = screen.getByRole('textbox', { name: '正文' }) as HTMLTextAreaElement
+
+      // 改过还没保存的草稿：标题、正文、分类、标签
+      fireEvent.change(title, { target: { value: '改过的标题' } })
+      fireEvent.change(body, { target: { value: '# 改过的正文' } })
+      const pick = async (label: string, option: string) => {
+        const field = screen.getByText(label, { selector: 'label' }).closest('.ant-form-item') as HTMLElement
+        fireEvent.mouseDown(field.querySelector('.ant-select-selector') as HTMLElement)
+        const item = await waitFor(() => {
+          const el = document.querySelector(`.ant-select-item-option[title="${option}"]`)
+          expect(el).not.toBeNull()
+          return el as HTMLElement
+        })
+        fireEvent.click(item)
+      }
+      await pick('分类', '前端')
+      await pick('标签', '随想')
+      const detailLoads = () => calls.filter((c) => route(c) === 'GET /api/admin/articles/1').length
+      expect(detailLoads()).toBe(1)
+
+      fireEvent.click(screen.getByRole('button', { name: '切换到英文' }))
+
+      expect(await screen.findByRole('heading', { level: 1, name: 'Edit article' })).toBeInTheDocument()
+      // 同一个输入框，内容都还在；没有重新取文章把草稿覆盖掉
+      expect(screen.getByPlaceholderText('Article title')).toBe(title)
+      expect(title.value).toBe('改过的标题')
+      expect(screen.getByRole('textbox', { name: 'Body' })).toBe(body)
+      expect(body.value).toBe('# 改过的正文')
+      expect(detailLoads()).toBe(1)
+
+      fireEvent.click(screen.getByRole('button', { name: /Publish/ }))
+      await waitFor(() => expect(calls.some((c) => route(c) === 'PUT /api/admin/articles/1')).toBe(true))
+      expect(calls.find((c) => route(c) === 'PUT /api/admin/articles/1')?.body).toMatchObject({
+        title: '改过的标题',
+        contentMarkdown: '# 改过的正文',
+        categoryId: 1,
+        tagIds: [2],
+        status: 'published',
+      })
+      expect(await screen.findByText('Published')).toBeInTheDocument()
+      expect(detailLoads()).toBe(1)
     },
     FIRST_RENDER_TIMEOUT,
   )

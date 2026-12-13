@@ -2,6 +2,7 @@ import { act, fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { THEME_STORAGE_KEY } from '../../shared/theme'
 import { clearToken, getToken, setToken } from '../../shared/token'
 import { blockLocalStorage, mockSystemTheme } from '../../test/systemTheme'
+import { adminTranslations } from '../i18n'
 import { MENU } from '../menu'
 import { NARROW_QUERY } from '../useNarrow'
 import { mockApi, renderAt, route, type Call } from './helpers'
@@ -524,7 +525,7 @@ describe('login page language', () => {
   })
 
   it(
-    'after an English sign-in the admin itself stays Chinese',
+    'after an English sign-in the admin continues in English',
     async () => {
       localStorage.setItem('zacblog_lang', 'en')
       let finishLogin: () => void = () => {}
@@ -548,14 +549,26 @@ describe('login page language', () => {
       act(() => finishLogin())
 
       await waitFor(() => expect(router.state.location.pathname).toBe('/admin'))
-      expect(await screen.findByRole('link', { name: 'Zac Blog 后台首页' })).toBeInTheDocument()
+      // ZB-16：后台和登录页用同一个语言选择，登录后仍是英文
+      expect(await screen.findByRole('link', { name: 'Zac Blog admin home' })).toBeInTheDocument()
       const labels = Array.from(screen.getByRole('menu').querySelectorAll('[role="menuitem"]')).map((el) =>
         el.textContent?.trim(),
       )
-      expect(labels).toEqual(['首页', '文章', '分类', '标签', '评论', '留言', '读者管理', '通知公告', '文件'])
-      expect(screen.queryByRole('button', { name: /Switch to/ })).not.toBeInTheDocument()
-      // 离开登录页后不再是英文的 <html lang>
-      expect(document.documentElement.getAttribute('lang')).not.toBe('en')
+      expect(labels).toEqual([
+        'Dashboard',
+        'Articles',
+        'Categories',
+        'Tags',
+        'Comments',
+        'Messages',
+        'Readers',
+        'Notices',
+        'Files',
+      ])
+      expect(within(screen.getByRole('banner')).getByRole('button', { name: 'Switch to Chinese' })).toHaveTextContent(
+        '中',
+      )
+      expect(document.documentElement).toHaveAttribute('lang', 'en')
       expect(localStorage.getItem('zacblog_lang')).toBe('en')
     },
     FIRST_RENDER_TIMEOUT,
@@ -565,7 +578,7 @@ describe('login page language', () => {
 describe('layout', () => {
   beforeEach(() => setToken('test-only-token'))
 
-  it.each(MENU.map((m) => [m.title, m.path]))(
+  it.each(MENU.map((m) => [adminTranslations.zh.pages[m.page].title, m.path]))(
     'menu entry %s opens its page',
     async (title, path) => {
       mockLoggedIn()
@@ -672,6 +685,65 @@ describe('layout', () => {
   })
 })
 
+describe('admin language (ZB-16)', () => {
+  beforeEach(() => setToken('test-only-token'))
+
+  it(
+    'switches the whole admin in place and carries the choice to the login page and the public site',
+    async () => {
+      mockApi((c) => {
+        const r = route(c)
+        if (r === 'GET /api/auth/captcha') return { data: CAPTCHA }
+        if (r === 'GET /api/admin/me') return { data: ME }
+        if (r === 'GET /api/admin/dashboard') return { data: DASHBOARD }
+        if (r.startsWith('GET /api/admin/')) return { data: { rows: [], total: 0 } }
+      })
+      const router = renderAt('/admin')
+      expect(await screen.findByText('阅读量')).toBeInTheDocument()
+      expect(document.documentElement).toHaveAttribute('lang', 'zh-CN')
+      expect(document.title).toBe('首页 · ZacBlog 后台')
+      const toggle = within(screen.getByRole('banner')).getByRole('button', { name: '切换到英文' })
+      expect(toggle).toHaveClass('lang-toggle', 'admin-icon-btn')
+      expect(toggle).toHaveTextContent('EN')
+
+      fireEvent.click(toggle)
+      expect(toggle).toHaveTextContent('中')
+      expect(toggle).toHaveAccessibleName('Switch to Chinese')
+      expect(screen.getByText('Views')).toBeInTheDocument()
+      expect(screen.getByRole('heading', { name: 'Articles by category' })).toBeInTheDocument()
+      expect(screen.getByRole('link', { name: 'Zac Blog admin home' })).toBeInTheDocument()
+      expect(within(screen.getByRole('banner')).getByRole('button', { name: /^Theme: / })).toBeInTheDocument()
+      expect(localStorage.getItem('zacblog_lang')).toBe('en')
+      expect(document.documentElement).toHaveAttribute('lang', 'en')
+      expect(document.title).toBe('Dashboard · ZacBlog Admin')
+
+      // 退出登录：登录页沿用英文
+      fireEvent.click(screen.getByRole('button', { name: 'User menu' }))
+      fireEvent.click(await screen.findByText('Sign out'))
+      expect(await screen.findByRole('heading', { name: 'Sign in to admin' })).toBeInTheDocument()
+      expect(document.documentElement).toHaveAttribute('lang', 'en')
+
+      // 回到前台也是英文；离开后台后浏览器标题还原
+      fireEvent.click(screen.getByRole('link', { name: 'Back to blog' }))
+      await waitFor(() => expect(router.state.location.pathname).toBe('/'))
+      const nav = (await waitFor(() => document.querySelector('.site-nav'))) as HTMLElement
+      expect(await within(nav).findByRole('link', { name: 'Login' })).toBeInTheDocument()
+      expect(document.documentElement).toHaveAttribute('lang', 'en')
+      expect(document.title).not.toContain('Admin')
+    },
+    FIRST_RENDER_TIMEOUT,
+  )
+
+  it('opens the admin directly in English when English was chosen on the public site', async () => {
+    localStorage.setItem('zacblog_lang', 'en')
+    mockLoggedIn()
+    renderAt('/admin/files')
+    expect(await screen.findByRole('heading', { level: 1, name: 'Files' })).toBeInTheDocument()
+    expect(document.documentElement).toHaveAttribute('lang', 'en')
+    expect(screen.getByRole('navigation', { name: 'Tabs' })).toHaveTextContent('Dashboard')
+  })
+})
+
 describe('narrow window', () => {
   let restore: () => void
   beforeEach(() => {
@@ -712,6 +784,39 @@ describe('narrow window', () => {
   })
 })
 
+describe('narrow window toggles (ZB-16)', () => {
+  let restore: () => void
+  beforeEach(() => {
+    setToken('test-only-token')
+    restore = mockNarrow()
+  })
+  afterEach(() => restore())
+
+  it('keeps 中 / EN and the theme toggle in the top bar and switches the drawer menu', async () => {
+    mockLoggedIn()
+    renderAt('/admin')
+    await screen.findByRole('menu', { hidden: true })
+    const banner = within(screen.getByRole('banner'))
+    expect(banner.getByRole('button', { name: /^主题：/ })).toBeInTheDocument()
+    fireEvent.click(banner.getByRole('button', { name: '切换到英文' }))
+
+    fireEvent.click(banner.getByRole('button', { name: 'Open menu' }))
+    expect(document.querySelector('.app-wrapper')).toHaveClass('drawer-open')
+    const labels = Array.from(screen.getByRole('menu').querySelectorAll('[role="menuitem"]')).map((el) =>
+      el.textContent?.trim(),
+    )
+    expect(labels[0]).toBe('Dashboard')
+    expect(
+      within(screen.getByRole('complementary', { name: 'Sidebar' })).getByRole('link', { name: 'View blog' }),
+    ).toHaveAttribute('href', '/')
+    // 抽屉开着也能切回中文，抽屉不关
+    fireEvent.click(banner.getByRole('button', { name: 'Switch to Chinese' }))
+    expect(document.querySelector('.app-wrapper')).toHaveClass('drawer-open')
+    expect(banner.getByRole('button', { name: '关闭菜单' })).toBeInTheDocument()
+    expect(within(screen.getByRole('menu')).getByRole('link', { name: '首页' })).toBeInTheDocument()
+  })
+})
+
 describe('theme', () => {
   let system: ReturnType<typeof mockSystemTheme>
   afterEach(() => system.restore())
@@ -731,22 +836,26 @@ describe('theme', () => {
     )
   })
 
-  it('switches the theme from the toggle at the bottom of the sidebar', async () => {
+  it('switches the theme from the toggle in the top bar, next to 中 / EN', async () => {
     system = mockSystemTheme('light')
     localStorage.setItem(THEME_STORAGE_KEY, 'light')
     setToken('test-only-token')
     mockLoggedIn()
     renderAt('/admin')
     const sidebar = await screen.findByRole('complementary', { name: '侧栏' })
-    const toggle = within(sidebar).getByRole('button', { name: /^主题：/ })
+    // ZB-16：主题按钮从侧栏底部移到顶栏，和中 / EN 并排；侧栏底部只剩“查看博客”
+    const banner = screen.getByRole('banner')
+    const toggle = within(banner).getByRole('button', { name: /^主题：/ })
     expect(toggle).toHaveAccessibleName('主题：浅色，点击切换为深色')
+    expect(toggle.previousElementSibling).toBe(within(banner).getByRole('button', { name: '切换到英文' }))
+    expect(within(sidebar).queryByRole('button', { name: /^主题：/ })).not.toBeInTheDocument()
     expect(document.documentElement.dataset.theme).toBe('light')
 
     fireEvent.click(toggle)
     expect(document.documentElement.dataset.theme).toBe('dark')
     expect(localStorage.getItem(THEME_STORAGE_KEY)).toBe('dark')
     expect(within(sidebar).getByRole('link', { name: '查看博客' })).toHaveAttribute('href', '/')
-    expect(within(screen.getByRole('banner')).getByRole('button', { name: '用户菜单' })).toBeInTheDocument()
+    expect(within(banner).getByRole('button', { name: '用户菜单' })).toBeInTheDocument()
   })
 
   it('still shows the login page for anonymous visitors when localStorage is blocked', async () => {

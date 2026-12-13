@@ -1,7 +1,10 @@
 import { App, Button, Form, Input } from 'antd'
 import { useState } from 'react'
-import { adminApi, errorText } from '../api'
+import { adminApi } from '../api'
 import PageHeader from '../components/PageHeader'
+import RevalidateOnLocale from '../components/RevalidateOnLocale'
+import { useAdminT } from '../i18n'
+import { useErrorText } from '../useErrorText'
 
 interface PasswordForm {
   oldPassword: string
@@ -14,6 +17,9 @@ const utf8Bytes = (s: string) => new TextEncoder().encode(s).length
 /** 个人中心只有修改密码（docs/api.md 6.3） */
 export default function ProfilePage() {
   const { message } = App.useApp()
+  const tAll = useAdminT()
+  const t = tAll.profile
+  const errorText = useErrorText()
   const [form] = Form.useForm<PasswordForm>()
   const [saving, setSaving] = useState(false)
 
@@ -21,7 +27,7 @@ export default function ProfilePage() {
     setSaving(true)
     try {
       await adminApi.changePassword(values.oldPassword, values.newPassword)
-      message.success('修改成功')
+      message.success(t.changed)
       form.resetFields()
     } catch (err) {
       message.error(errorText(err))
@@ -35,57 +41,56 @@ export default function ProfilePage() {
       <PageHeader />
       <section className="app-container" style={{ maxWidth: 560 }} aria-labelledby="profile-password">
         <h2 id="profile-password" className="admin-section-title">
-          修改密码
+          {t.changePassword}
         </h2>
         <Form form={form} layout="vertical" onFinish={onFinish}>
-          <Form.Item name="oldPassword" label="旧密码" rules={[{ required: true, message: '旧密码不能为空' }]}>
-            <Input.Password placeholder="请输入旧密码" autoComplete="current-password" />
+          <RevalidateOnLocale />
+          <Form.Item
+            name="oldPassword"
+            label={t.oldPassword}
+            rules={[{ required: true, message: t.oldPasswordRequired }]}
+          >
+            <Input.Password placeholder={t.oldPasswordPlaceholder} autoComplete="current-password" />
           </Form.Item>
           <Form.Item
             name="newPassword"
-            label="新密码"
+            label={t.newPassword}
             dependencies={['oldPassword']}
             rules={[
-              { required: true, message: '新密码不能为空' },
-              { min: 6, max: 64, message: '长度在 6 到 64 个字符' },
+              { required: true, message: t.newPasswordRequired },
+              { min: 6, max: 64, message: t.length },
               {
                 validator: (_, v: string | undefined) =>
-                  !v || utf8Bytes(v) <= 72
-                    ? Promise.resolve()
-                    : Promise.reject(new Error('新密码太长（最多 72 字节）')),
+                  !v || utf8Bytes(v) <= 72 ? Promise.resolve() : Promise.reject(new Error(t.tooLong)),
               },
               ({ getFieldValue }) => ({
                 validator: (_, v: string | undefined) =>
-                  !v || v !== getFieldValue('oldPassword')
-                    ? Promise.resolve()
-                    : Promise.reject(new Error('新密码不能与旧密码相同')),
+                  !v || v !== getFieldValue('oldPassword') ? Promise.resolve() : Promise.reject(new Error(t.sameAsOld)),
               }),
             ]}
           >
-            <Input.Password placeholder="请输入新密码" autoComplete="new-password" />
+            <Input.Password placeholder={t.newPasswordPlaceholder} autoComplete="new-password" />
           </Form.Item>
           <Form.Item
             name="confirmPassword"
-            label="确认密码"
+            label={t.confirmPassword}
             dependencies={['newPassword']}
             rules={[
-              { required: true, message: '确认密码不能为空' },
+              { required: true, message: t.confirmPasswordRequired },
               ({ getFieldValue }) => ({
                 validator: (_, v: string | undefined) =>
-                  !v || v === getFieldValue('newPassword')
-                    ? Promise.resolve()
-                    : Promise.reject(new Error('两次输入的密码不一致')),
+                  !v || v === getFieldValue('newPassword') ? Promise.resolve() : Promise.reject(new Error(t.mismatch)),
               }),
             ]}
           >
-            <Input.Password placeholder="请确认新密码" autoComplete="new-password" />
+            <Input.Password placeholder={t.confirmPasswordPlaceholder} autoComplete="new-password" />
           </Form.Item>
           <Form.Item>
             <Button type="primary" htmlType="submit" loading={saving}>
-              保存
+              {tAll.common.save}
             </Button>
             <Button style={{ marginLeft: 8 }} onClick={() => form.resetFields()}>
-              重置
+              {tAll.common.reset}
             </Button>
           </Form.Item>
         </Form>

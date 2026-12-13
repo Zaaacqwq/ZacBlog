@@ -2,10 +2,13 @@ import { ArrowLeftOutlined, DeleteOutlined, PaperClipOutlined } from '@ant-desig
 import { App, Button, Col, Form, Image, Input, Row, Segmented, Select, Space, Spin, Switch } from 'antd'
 import { useEffect, useMemo, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
-import { adminApi, errorText, fileUrl, formatSize, type ArticleBody, type FileInfo, type NamedItem } from '../api'
+import { adminApi, fileUrl, formatSize, type ArticleBody, type FileInfo, type NamedItem } from '../api'
 import FileUploadButton from '../components/FileUploadButton'
 import PageHeader from '../components/PageHeader'
+import RevalidateOnLocale from '../components/RevalidateOnLocale'
 import { renderMarkdown, sanitize } from '../components/markdown'
+import { useAdminT } from '../i18n'
+import { useErrorText } from '../useErrorText'
 
 interface FormValues {
   title: string
@@ -42,6 +45,10 @@ export default function ArticleEditRoute() {
 function ArticleEditor({ articleId }: { articleId: number | null }) {
   const navigate = useNavigate()
   const { message } = App.useApp()
+  const tAll = useAdminT()
+  const t = tAll.editor
+  // 切换中 / EN 只换文字：语言不进下面取数、回填表单的 effect 依赖，草稿不会被服务器上的版本覆盖
+  const errorText = useErrorText()
   const [form] = Form.useForm<FormValues>()
   const [loading, setLoading] = useState(articleId !== null)
   const [saving, setSaving] = useState(false)
@@ -98,7 +105,7 @@ function ArticleEditor({ articleId }: { articleId: number | null }) {
     return () => {
       alive = false
     }
-  }, [articleId, form, message])
+  }, [articleId, form, message, errorText])
 
   const canSave = !loading && !loadFailed && !saving
 
@@ -130,7 +137,7 @@ function ArticleEditor({ articleId }: { articleId: number | null }) {
     try {
       const saved =
         articleId === null ? await adminApi.createArticle(body) : await adminApi.updateArticle(articleId, body)
-      message.success(status === 'published' ? '发布成功' : '已暂存')
+      message.success(status === 'published' ? t.published : t.drafted)
       if (articleId === null) navigate(`/admin/articles/${saved.id}/edit`, { replace: true })
     } catch (err) {
       message.error(errorText(err))
@@ -144,55 +151,56 @@ function ArticleEditor({ articleId }: { articleId: number | null }) {
       <PageHeader />
       <Spin spinning={loading}>
         <Form form={form} layout="vertical" initialValues={EMPTY}>
-          <section className="app-container" aria-label="文章信息">
+          <RevalidateOnLocale />
+          <section className="app-container" aria-label={t.info}>
             <Row gutter={16}>
               <Col xs={24} lg={12}>
                 <Form.Item
                   name="title"
-                  label="标题"
-                  rules={[{ required: true, whitespace: true, message: '请输入标题' }, { max: 50 }]}
+                  label={t.titleLabel}
+                  rules={[{ required: true, whitespace: true, message: t.titleRequired }, { max: 50 }]}
                 >
-                  <Input placeholder="文章标题" showCount maxLength={50} />
+                  <Input placeholder={t.titlePlaceholder} showCount maxLength={50} />
                 </Form.Item>
               </Col>
               <Col xs={24} sm={12} lg={6}>
-                <Form.Item name="categoryId" label="分类">
+                <Form.Item name="categoryId" label={t.category}>
                   <Select
                     allowClear
-                    placeholder="请选择分类"
+                    placeholder={t.categoryPlaceholder}
                     options={categories.map((c) => ({ value: c.id, label: c.name }))}
                   />
                 </Form.Item>
               </Col>
               <Col xs={24} sm={12} lg={6}>
-                <Form.Item name="tagIds" label="标签">
+                <Form.Item name="tagIds" label={t.tags}>
                   <Select
                     mode="multiple"
                     allowClear
-                    placeholder="请选择标签"
+                    placeholder={t.tagsPlaceholder}
                     optionFilterProp="label"
                     options={tags.map((t) => ({ value: t.id, label: t.name }))}
                   />
                 </Form.Item>
               </Col>
               <Col xs={24} lg={12}>
-                <Form.Item name="summary" label="简介" rules={[{ max: 100 }]}>
-                  <Input.TextArea rows={3} showCount maxLength={100} placeholder="文章简介" />
+                <Form.Item name="summary" label={t.summary} rules={[{ max: 100 }]}>
+                  <Input.TextArea rows={3} showCount maxLength={100} placeholder={t.summaryPlaceholder} />
                 </Form.Item>
               </Col>
               <Col xs={24} lg={12}>
-                <Form.Item label="封面" required={false}>
+                <Form.Item label={t.cover} required={false}>
                   <Space.Compact style={{ width: '100%' }}>
                     <Form.Item name="coverUrl" noStyle rules={[{ max: 100 }]}>
-                      <Input placeholder="填写图片链接，或右侧上传" allowClear />
+                      <Input placeholder={t.coverPlaceholder} allowClear />
                     </Form.Item>
                     <FileUploadButton accept="image/*" onUploaded={(f) => form.setFieldValue('coverUrl', f.url)}>
-                      上传封面
+                      {t.uploadCover}
                     </FileUploadButton>
                   </Space.Compact>
                   {coverUrl && (
                     <div className="admin-cover-preview">
-                      <Image src={fileUrl(coverUrl)} height={72} style={{ marginTop: 10 }} alt="封面预览" />
+                      <Image src={fileUrl(coverUrl)} height={72} style={{ marginTop: 10 }} alt={t.coverPreview} />
                     </div>
                   )}
                 </Form.Item>
@@ -200,24 +208,24 @@ function ArticleEditor({ articleId }: { articleId: number | null }) {
             </Row>
             <div className="admin-switch-row">
               <label className="admin-switch">
-                <span>置顶</span>
+                <span>{t.top}</span>
                 <Form.Item name="top" valuePropName="checked" noStyle>
                   <Switch />
                 </Form.Item>
               </label>
               <label className="admin-switch">
-                <span>随笔</span>
+                <span>{t.essay}</span>
                 <Form.Item name="essay" valuePropName="checked" noStyle>
                   <Switch />
                 </Form.Item>
               </label>
               <div className="admin-switch" role="group" aria-labelledby="article-format-label">
-                <span id="article-format-label">正文格式</span>
+                <span id="article-format-label">{t.format}</span>
                 <Form.Item name="contentType" noStyle>
                   <Segmented
                     options={[
                       { value: 'markdown', label: 'Markdown' },
-                      { value: 'html', label: 'HTML（旧文章）' },
+                      { value: 'html', label: t.htmlLegacy },
                     ]}
                   />
                 </Form.Item>
@@ -228,17 +236,17 @@ function ArticleEditor({ articleId }: { articleId: number | null }) {
           <section className="app-container" aria-labelledby="article-body-title">
             <div className="admin-panel-head">
               <h2 id="article-body-title" className="admin-section-title">
-                正文
+                {t.body}
               </h2>
               {/* 手机上编辑和预览放不下两列，切换着看；只是隐藏另一边，正文不会丢 */}
               <Segmented
                 className="admin-only-narrow"
-                aria-label="编辑或预览"
+                aria-label={t.writeOrPreview}
                 value={showPreview ? 'preview' : 'write'}
                 onChange={(v) => setShowPreview(v === 'preview')}
                 options={[
-                  { value: 'write', label: '编辑' },
-                  { value: 'preview', label: '预览' },
+                  { value: 'write', label: t.write },
+                  { value: 'preview', label: t.preview },
                 ]}
               />
             </div>
@@ -246,13 +254,13 @@ function ArticleEditor({ articleId }: { articleId: number | null }) {
               <Form.Item name={contentType === 'markdown' ? 'contentMarkdown' : 'contentHtml'} noStyle>
                 <Input.TextArea
                   className="md-editor-input"
-                  aria-label="正文"
+                  aria-label={t.body}
                   style={{ minHeight: 460, maxHeight: 640 }}
                   autoSize={{ minRows: 20, maxRows: 30 }}
-                  placeholder={contentType === 'markdown' ? '# 用 Markdown 写正文' : '<p>HTML 正文</p>'}
+                  placeholder={contentType === 'markdown' ? t.markdownPlaceholder : t.htmlPlaceholder}
                 />
               </Form.Item>
-              <div className="md-preview" aria-label="预览" dangerouslySetInnerHTML={{ __html: preview }} />
+              <div className="md-preview" aria-label={t.preview} dangerouslySetInnerHTML={{ __html: preview }} />
             </div>
             {/* 另一种格式的内容也保留在表单里，切换格式时不丢 */}
             <Form.Item name={contentType === 'markdown' ? 'contentHtml' : 'contentMarkdown'} hidden>
@@ -262,7 +270,7 @@ function ArticleEditor({ articleId }: { articleId: number | null }) {
 
           <section className="app-container" aria-labelledby="article-files-title">
             <h2 id="article-files-title" className="admin-section-title">
-              附件
+              {tAll.common.attachments}
             </h2>
             <div className="admin-attach">
               {files.map((f) => (
@@ -277,26 +285,28 @@ function ArticleEditor({ articleId }: { articleId: number | null }) {
                     size="small"
                     danger
                     icon={<DeleteOutlined />}
-                    aria-label={`移除附件 ${f.name}`}
+                    aria-label={tAll.common.removeAttachment(f.name)}
                     onClick={() => setFiles((prev) => prev.filter((x) => x.id !== f.id))}
                   />
                 </div>
               ))}
               <div>
-                <FileUploadButton onUploaded={(f) => setFiles((prev) => [...prev, f])}>上传附件</FileUploadButton>
+                <FileUploadButton onUploaded={(f) => setFiles((prev) => [...prev, f])}>
+                  {tAll.common.uploadAttachment}
+                </FileUploadButton>
               </div>
             </div>
           </section>
 
           <div className="admin-save-bar">
             <Button type="primary" loading={saving} disabled={!canSave && !saving} onClick={() => save('published')}>
-              发布
+              {t.publish}
             </Button>
             <Button loading={saving} disabled={!canSave && !saving} onClick={() => save('draft')}>
-              暂存
+              {t.saveDraft}
             </Button>
             <Button type="text" icon={<ArrowLeftOutlined />} onClick={() => navigate('/admin/articles')}>
-              返回
+              {t.back}
             </Button>
           </div>
         </Form>

@@ -1,12 +1,17 @@
 import { PlusOutlined } from '@ant-design/icons'
 import { App, Button, Form, Input, Modal, Popconfirm, Space, Table } from 'antd'
 import { useCallback, useEffect, useState } from 'react'
-import { adminApi, errorText, type NamedItem } from '../api'
+import { adminApi, type NamedItem } from '../api'
 import PageHeader from '../components/PageHeader'
+import RevalidateOnLocale from '../components/RevalidateOnLocale'
+import { useAdminT } from '../i18n'
+import { useErrorText } from '../useErrorText'
 
 /** 分类和标签结构相同：只有名称和文章数 */
 export default function NamedListPage({ kind }: { kind: 'categories' | 'tags' }) {
-  const label = kind === 'categories' ? '分类' : '标签'
+  const tAll = useAdminT()
+  const t = tAll.named[kind]
+  const errorText = useErrorText()
   const { message } = App.useApp()
   const [rows, setRows] = useState<NamedItem[]>([])
   const [loading, setLoading] = useState(true)
@@ -19,7 +24,7 @@ export default function NamedListPage({ kind }: { kind: 'categories' | 'tags' })
       .named(kind)
       .then(setRows, (err) => message.error(errorText(err)))
       .finally(() => setLoading(false))
-  }, [kind, message])
+  }, [kind, message, errorText])
 
   useEffect(() => {
     load()
@@ -31,11 +36,17 @@ export default function NamedListPage({ kind }: { kind: 'categories' | 'tags' })
   }
 
   const submit = async () => {
-    const { name } = await form.validateFields()
+    let name: string
+    try {
+      ;({ name } = await form.validateFields())
+    } catch {
+      // 校验没过：提示已经显示在表单里，弹窗保持打开
+      return
+    }
     try {
       if (editing === 'new') await adminApi.createNamed(kind, name.trim())
       else if (editing) await adminApi.updateNamed(kind, editing.id, name.trim())
-      message.success('保存成功')
+      message.success(tAll.common.saved)
       setEditing(null)
       load()
     } catch (err) {
@@ -46,7 +57,7 @@ export default function NamedListPage({ kind }: { kind: 'categories' | 'tags' })
   const remove = async (item: NamedItem) => {
     try {
       await adminApi.deleteNamed(kind, item.id)
-      message.success('删除成功')
+      message.success(tAll.common.deleted)
       load()
     } catch (err) {
       message.error(errorText(err))
@@ -60,14 +71,14 @@ export default function NamedListPage({ kind }: { kind: 'categories' | 'tags' })
       <PageHeader
         actions={
           <Button type="primary" icon={<PlusOutlined />} onClick={() => open('new')}>
-            新增{label}
+            {t.add}
           </Button>
         }
       />
       <div className="app-container">
         <div className="toolbar">
           <Input.Search
-            placeholder={`搜索${label}名称`}
+            placeholder={t.search}
             allowClear
             style={{ width: 240 }}
             onSearch={setKeyword}
@@ -78,23 +89,23 @@ export default function NamedListPage({ kind }: { kind: 'categories' | 'tags' })
           rowKey="id"
           loading={loading}
           dataSource={shown}
-          pagination={{ pageSize: 20, showTotal: (t) => `共 ${t} 条` }}
+          pagination={{ pageSize: 20, showTotal: tAll.common.total }}
           columns={[
-            { title: '编号', dataIndex: 'id', width: 90 },
-            { title: `${label}名称`, dataIndex: 'name' },
-            { title: '文章数', dataIndex: 'articleCount', width: 100 },
+            { title: tAll.common.id, dataIndex: 'id', width: 90 },
+            { title: t.nameColumn, dataIndex: 'name' },
+            { title: tAll.namedArticleCount, dataIndex: 'articleCount', width: 100 },
             {
-              title: '操作',
+              title: tAll.common.actions,
               key: 'op',
               width: 140,
               render: (_, item) => (
                 <Space size={0}>
                   <Button type="link" size="small" onClick={() => open(item)}>
-                    修改
+                    {tAll.common.edit}
                   </Button>
-                  <Popconfirm title={`确认删除${label}「${item.name}」？`} onConfirm={() => remove(item)}>
+                  <Popconfirm title={t.confirmDelete(item.name)} onConfirm={() => remove(item)}>
                     <Button type="link" size="small" danger>
-                      删除
+                      {tAll.common.delete}
                     </Button>
                   </Popconfirm>
                 </Space>
@@ -103,17 +114,18 @@ export default function NamedListPage({ kind }: { kind: 'categories' | 'tags' })
           ]}
         />
         <Modal
-          title={editing === 'new' ? `新增${label}` : `修改${label}`}
+          title={editing === 'new' ? t.add : t.edit}
           open={editing !== null}
           onOk={submit}
           onCancel={() => setEditing(null)}
           destroyOnHidden
         >
           <Form form={form} layout="vertical" preserve={false}>
+            <RevalidateOnLocale />
             <Form.Item
               name="name"
-              label={`${label}名称`}
-              rules={[{ required: true, whitespace: true, message: `请输入${label}名称` }]}
+              label={t.nameColumn}
+              rules={[{ required: true, whitespace: true, message: t.nameRequired }]}
             >
               <Input maxLength={50} onPressEnter={submit} />
             </Form.Item>

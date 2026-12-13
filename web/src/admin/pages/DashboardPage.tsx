@@ -8,22 +8,27 @@ import {
 } from '@ant-design/icons'
 import { App, Empty, Spin } from 'antd'
 import { useEffect, useState, type ReactNode } from 'react'
-import { adminApi, errorText, type Dashboard } from '../api'
+import { adminApi, type Dashboard } from '../api'
 import PageHeader from '../components/PageHeader'
+import { useAdminT, type AdminMessages } from '../i18n'
+import { useErrorText } from '../useErrorText'
 
 const SERIES = [
-  { key: 'articles', name: '文章', color: 'var(--ink)' },
-  { key: 'comments', name: '评论', color: 'var(--admin-chart-2)' },
-  { key: 'messages', name: '留言', color: 'var(--admin-chart-3)' },
+  { key: 'articles', color: 'var(--ink)' },
+  { key: 'comments', color: 'var(--admin-chart-2)' },
+  { key: 'messages', color: 'var(--admin-chart-3)' },
 ] as const
 
+const seriesName = (t: AdminMessages, key: (typeof SERIES)[number]['key']) => t.dashboard[key]
+
 function Legend() {
+  const t = useAdminT()
   return (
     <div className="admin-legend">
       {SERIES.map((s) => (
         <span key={s.key}>
           <i style={{ background: s.color }} />
-          {s.name}
+          {seriesName(t, s.key)}
         </span>
       ))}
     </div>
@@ -32,6 +37,7 @@ function Legend() {
 
 /** 最近 7 天新增的折线图（对应旧后台 lineChart） */
 function LineChart({ data }: { data: Dashboard['last7Days'] }) {
+  const t = useAdminT()
   const w = 1000
   const h = 260
   const pad = { l: 36, r: 16, t: 12, b: 28 }
@@ -40,7 +46,7 @@ function LineChart({ data }: { data: Dashboard['last7Days'] }) {
   const y = (v: number) => h - pad.b - (v / max) * (h - pad.t - pad.b)
   const ticks = Array.from(new Set([0, Math.round(max / 2), max]))
   return (
-    <svg viewBox={`0 0 ${w} ${h}`} width="100%" role="img" aria-label="最近 7 天新增">
+    <svg viewBox={`0 0 ${w} ${h}`} width="100%" role="img" aria-label={t.dashboard.lastWeek}>
       {ticks.map((t) => (
         <g key={t}>
           <line x1={pad.l} x2={w - pad.r} y1={y(t)} y2={y(t)} style={{ stroke: 'var(--line-strong)' }} />
@@ -72,7 +78,7 @@ function LineChart({ data }: { data: Dashboard['last7Days'] }) {
               strokeWidth="2"
               style={{ fill: 'var(--page-bg)', stroke: s.color }}
             >
-              <title>{`${d.date} ${s.name} ${d[s.key]}`}</title>
+              <title>{`${d.date} ${seriesName(t, s.key)} ${d[s.key]}`}</title>
             </circle>
           ))}
         </g>
@@ -116,19 +122,21 @@ function Stat({ icon, label, value }: { icon: ReactNode; label: string; value: n
 
 export default function DashboardPage() {
   const { message } = App.useApp()
+  const t = useAdminT().dashboard
+  const errorText = useErrorText()
   const [data, setData] = useState<Dashboard | null>(null)
 
   useEffect(() => {
     adminApi.dashboard().then(setData, (err) => message.error(errorText(err)))
-  }, [message])
+  }, [message, errorText])
 
   const stats = data && [
-    { icon: <FileTextOutlined />, label: '文章', value: data.articleCount },
-    { icon: <ReadOutlined />, label: '随笔', value: data.essayCount },
-    { icon: <EditOutlined />, label: '草稿', value: data.draftCount },
-    { icon: <CommentOutlined />, label: '评论', value: data.commentCount },
-    { icon: <MessageOutlined />, label: '留言', value: data.messageCount },
-    { icon: <EyeOutlined />, label: '阅读量', value: data.totalViews },
+    { key: 'articles', icon: <FileTextOutlined />, label: t.articles, value: data.articleCount },
+    { key: 'essays', icon: <ReadOutlined />, label: t.essays, value: data.essayCount },
+    { key: 'drafts', icon: <EditOutlined />, label: t.drafts, value: data.draftCount },
+    { key: 'comments', icon: <CommentOutlined />, label: t.comments, value: data.commentCount },
+    { key: 'messages', icon: <MessageOutlined />, label: t.messages, value: data.messageCount },
+    { key: 'views', icon: <EyeOutlined />, label: t.views, value: data.totalViews },
   ]
 
   return (
@@ -139,14 +147,14 @@ export default function DashboardPage() {
       ) : (
         <>
           <div className="admin-stats">
-            {stats.map((c) => (
-              <Stat key={c.label} {...c} />
+            {stats.map(({ key, ...c }) => (
+              <Stat key={key} {...c} />
             ))}
           </div>
           <section className="app-container" aria-labelledby="dash-week">
             <div className="admin-panel-head">
               <h2 id="dash-week" className="admin-section-title">
-                最近 7 天新增
+                {t.lastWeek}
               </h2>
               <Legend />
             </div>
@@ -155,13 +163,13 @@ export default function DashboardPage() {
           <div className="admin-dash-grid">
             <section className="app-container" aria-labelledby="dash-cat">
               <h2 id="dash-cat" className="admin-section-title">
-                分类文章数
+                {t.byCategory}
               </h2>
               <BarList data={data.articlesByCategory} />
             </section>
             <section className="app-container" aria-labelledby="dash-tag">
               <h2 id="dash-tag" className="admin-section-title">
-                标签文章数
+                {t.byTag}
               </h2>
               <BarList data={data.articlesByTag} />
             </section>

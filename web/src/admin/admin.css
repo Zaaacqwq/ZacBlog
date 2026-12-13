@@ -39,7 +39,7 @@ body:has(.admin-root) {
   white-space: nowrap;
 }
 
-/* 圆形小按钮：折叠、主题切换 */
+/* 圆形小按钮：折叠、中 / EN、主题切换 */
 .admin-icon-btn {
   width: 40px;
   height: 40px;
@@ -171,7 +171,8 @@ body:has(.admin-root) {
   justify-content: center;
   padding: 0;
 }
-.hideSidebar .sidebar-blog span {
+/* 折叠时只藏文字；图标本身也是 span（.anticon），不能一起藏掉 */
+.hideSidebar .sidebar-blog span:not(.anticon) {
   display: none;
 }
 
@@ -222,8 +223,19 @@ body:has(.admin-root) {
 .right-menu {
   margin-left: auto;
   display: flex;
+  flex: none;
   align-items: center;
   gap: 8px;
+}
+/* 顶栏的中 / EN 是文字不是图标，和主题按钮一样大；压过前台 public.css 里 .lang-toggle 的尺寸（从前台进来时它也已加载） */
+.admin-root .admin-icon-btn.lang-toggle {
+  min-width: 40px;
+  height: 40px;
+  padding: 0 8px;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
 }
 .avatar-wrapper {
   display: inline-flex;
@@ -248,6 +260,13 @@ body:has(.admin-root) {
   flex: none;
   background: var(--chip-active);
   color: var(--ink-soft);
+}
+/* 昵称很长时截断，不把顶栏撑出去 */
+.user-name {
+  max-width: 160px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .user-caret {
   font-size: 11px;
