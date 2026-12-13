@@ -1,4 +1,14 @@
+import { LANGUAGE_KEY } from '../../shared/language'
+import type { Locale } from '../../shared/translations'
 import { renderRoutes } from '../../test/renderRoutes'
+
+/**
+ * 像之前在前台选过一样存下语言。jsdom 的 navigator.language 是 en-US，不存的话后台会是英文；
+ * 按中文写的用例在 beforeEach 里调 setLanguage('zh')（setup.ts 每个用例后清掉）
+ */
+export function setLanguage(locale: Locale) {
+  localStorage.setItem(LANGUAGE_KEY, locale)
+}
 
 export interface Call {
   method: string

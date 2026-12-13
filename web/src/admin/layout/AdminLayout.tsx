@@ -19,11 +19,14 @@ import { Avatar, Breadcrumb, Dropdown, Menu, Tooltip } from 'antd'
 import { useEffect, useState, type ReactNode } from 'react'
 import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { UNAUTHORIZED_EVENT } from '../../shared/api'
+import { useLanguage } from '../../shared/language'
+import LanguageToggle from '../../shared/LanguageToggle'
 import { readStorage, writeStorage } from '../../shared/storage'
 import ThemeToggle from '../../shared/ThemeToggle'
 import { clearToken } from '../../shared/token'
 import { adminApi, fileUrl, type Me } from '../api'
 import Brand from '../components/Brand'
+import { adminTranslations } from '../i18n'
 import { MENU, loginPath, menuKeyFor, titleFor } from '../menu'
 import { useNarrow } from '../useNarrow'
 
@@ -49,12 +52,8 @@ function SidebarIcon() {
   )
 }
 
-interface TagView {
-  path: string
-  title: string
-}
-
-const HOME_TAG: TagView = { path: '/admin', title: '首页' }
+// 标签页只记地址，标题渲染时按当前语言取：切换中 / EN 后已打开的标签页也跟着换
+const HOME_TAG = '/admin'
 
 /**
  * 后台布局（设计稿方案 A · 玻璃侧栏）：左边白色玻璃卡片侧栏（可折叠成只剩图标），
@@ -62,16 +61,18 @@ const HOME_TAG: TagView = { path: '/admin', title: '首页' }
  */
 export default function AdminLayout() {
   const location = useLocation()
+  const { locale, t: shared } = useLanguage()
+  const t = adminTranslations[locale]
   const navigate = useNavigate()
   const narrow = useNarrow()
   const [collapsed, setCollapsed] = useState(() => readStorage('zacblog_sidebar') === 'closed')
   // 抽屉在哪个地址上打开的：换页面后自然就关了，不需要额外的副作用
   const [drawerAt, setDrawerAt] = useState<string | null>(null)
-  const [tags, setTags] = useState<TagView[]>([HOME_TAG])
+  const [tags, setTags] = useState<string[]>([HOME_TAG])
   const [me, setMe] = useState<Me | null>(null)
 
   const path = location.pathname.replace(/\/+$/, '') || '/admin'
-  const title = titleFor(path)
+  const title = titleFor(path, locale)
   const drawerOpen = narrow && drawerAt === location.key
   const menuCollapsed = collapsed && !narrow
 
@@ -91,8 +92,21 @@ export default function AdminLayout() {
   const [taggedPath, setTaggedPath] = useState<string | null>(null)
   if (taggedPath !== path) {
     setTaggedPath(path)
-    if (title && !tags.some((t) => t.path === path)) setTags([...tags, { path, title }])
+    if (title && !tags.includes(path)) setTags([...tags, path])
   }
+
+  // 浏览器标签页标题跟着页面和语言变；离开后台（退出登录、回到博客）时还原。
+  // 记原值的 effect 必须写在改标题的前面，才能记到改之前的值
+  useEffect(() => {
+    const previous = document.title
+    return () => {
+      document.title = previous
+    }
+  }, [])
+  const documentTitle = t.documentTitle(title ?? t.notFound.title)
+  useEffect(() => {
+    document.title = documentTitle
+  }, [documentTitle])
 
   // 抽屉打开时按 Esc 关闭
   useEffect(() => {
@@ -114,14 +128,14 @@ export default function AdminLayout() {
   }
 
   const closeTag = (target: string) => {
-    const index = tags.findIndex((t) => t.path === target)
-    const next = tags.filter((t) => t.path !== target)
+    const index = tags.indexOf(target)
+    const next = tags.filter((tag) => tag !== target)
     setTags(next)
-    if (target === path) navigate(next[Math.min(index, next.length) - 1]?.path ?? '/admin')
+    if (target === path) navigate(next[Math.min(index, next.length) - 1] ?? '/admin')
   }
 
   const closeOthers = (keep: string) => {
-    setTags((prev) => prev.filter((t) => t.path === HOME_TAG.path || t.path === keep))
+    setTags((prev) => prev.filter((tag) => tag === HOME_TAG || tag === keep))
     if (keep !== path) navigate(keep)
   }
 
@@ -136,17 +150,24 @@ export default function AdminLayout() {
   }
 
   const menuKey = menuKeyFor(path)
-  const menuTitle = MENU.find((m) => m.path === menuKey)?.title
+  const menuTitle = menuKey ? titleFor(menuKey, locale) : null
+  const homeTitle = t.pages.dashboard.title
 
-  const crumbs = [{ title: <Link to="/admin">首页</Link> }]
+  const crumbs = [{ title: <Link to="/admin">{homeTitle}</Link> }]
   if (path !== '/admin') {
     if (menuKey && menuKey !== '/admin' && menuTitle && menuTitle !== title) {
       crumbs.push({ title: <Link to={menuKey}>{menuTitle}</Link> })
     }
-    crumbs.push({ title: <span className="no-redirect">{title ?? '页面不存在'}</span> })
+    crumbs.push({ title: <span className="no-redirect">{title ?? t.notFound.title}</span> })
   }
 
-  const toggleLabel = narrow ? (drawerOpen ? '关闭菜单' : '打开菜单') : collapsed ? '展开菜单' : '收起菜单'
+  const toggleLabel = narrow
+    ? drawerOpen
+      ? t.layout.closeMenu
+      : t.layout.openMenu
+    : collapsed
+      ? t.layout.expandMenu
+      : t.layout.collapseMenu
   const wrapperClass = [
     'app-wrapper',
     menuCollapsed && 'hideSidebar',
@@ -161,11 +182,11 @@ export default function AdminLayout() {
       <aside
         id="admin-sidebar"
         className="sidebar-container"
-        aria-label="侧栏"
+        aria-label={t.layout.sidebar}
         aria-hidden={narrow && !drawerOpen ? true : undefined}
       >
-        <Link to="/admin" className="brand sidebar-brand" aria-label="Zac Blog 后台首页">
-          <Brand />
+        <Link to="/admin" className="brand sidebar-brand" aria-label={t.layout.homeLink}>
+          <Brand sub={t.layout.brandSub} />
         </Link>
         <div className="sidebar-menu">
           <Menu
@@ -175,16 +196,15 @@ export default function AdminLayout() {
             items={MENU.map((m) => ({
               key: m.path,
               icon: ICONS[m.path],
-              label: <Link to={m.path}>{m.title}</Link>,
+              label: <Link to={m.path}>{t.pages[m.page].title}</Link>,
             }))}
           />
         </div>
         <div className="sidebar-foot">
-          <Link to="/" className="sidebar-blog" title="查看博客">
+          <Link to="/" className="sidebar-blog" title={t.layout.viewBlog}>
             <ExportOutlined aria-hidden="true" />
-            <span>查看博客</span>
+            <span>{t.layout.viewBlog}</span>
           </Link>
-          <ThemeToggle className="admin-icon-btn" />
         </div>
       </aside>
       {drawerOpen && <div className="sidebar-scrim" aria-hidden="true" onClick={() => setDrawerAt(null)} />}
@@ -203,6 +223,9 @@ export default function AdminLayout() {
           </button>
           <Breadcrumb className="breadcrumb-container" items={crumbs} />
           <div className="right-menu">
+            {/* 中 / EN 和主题和前台、登录页共用同一个选择；窄屏下也一直在顶栏上 */}
+            <LanguageToggle className="admin-icon-btn" />
+            <ThemeToggle className="admin-icon-btn" labels={shared.theme} />
             <Dropdown
               trigger={['click']}
               placement="bottomRight"
@@ -210,62 +233,69 @@ export default function AdminLayout() {
               getPopupContainer={(trigger) => trigger.parentElement ?? document.body}
               menu={{
                 items: [
-                  { key: 'profile', icon: <UserOutlined />, label: <Link to="/admin/profile">个人中心</Link> },
-                  { key: 'blog', icon: <ExportOutlined />, label: <Link to="/">查看博客</Link> },
+                  {
+                    key: 'profile',
+                    icon: <UserOutlined />,
+                    label: <Link to="/admin/profile">{t.layout.profile}</Link>,
+                  },
+                  { key: 'blog', icon: <ExportOutlined />, label: <Link to="/">{t.layout.viewBlog}</Link> },
                   { type: 'divider' },
-                  { key: 'logout', icon: <LogoutOutlined />, label: '退出登录', onClick: logout },
+                  { key: 'logout', icon: <LogoutOutlined />, label: t.layout.logout, onClick: logout },
                 ],
               }}
             >
-              <button type="button" className="avatar-wrapper" aria-label="用户菜单">
+              <button type="button" className="avatar-wrapper" aria-label={t.layout.userMenu}>
                 <Avatar size={34} src={me?.avatarUrl ? fileUrl(me.avatarUrl) : undefined} icon={<UserOutlined />} />
-                <span className="user-name">{me?.nickname || me?.username || '管理员'}</span>
+                <span className="user-name">{me?.nickname || me?.username || t.layout.defaultUser}</span>
                 <DownOutlined className="user-caret" />
               </button>
             </Dropdown>
           </div>
         </header>
 
-        <nav className="tags-view-container" aria-label="标签页">
-          {tags.map((tag) => (
-            <Dropdown
-              key={tag.path}
-              trigger={['contextMenu']}
-              menu={{
-                items: [
-                  { key: 'close', label: '关闭', disabled: tag.path === HOME_TAG.path },
-                  { key: 'others', label: '关闭其他' },
-                  { key: 'all', label: '关闭所有' },
-                ],
-                onClick: ({ key }) => {
-                  if (key === 'close') closeTag(tag.path)
-                  if (key === 'others') closeOthers(tag.path)
-                  if (key === 'all') closeAll()
-                },
-              }}
-            >
-              <Link
-                to={tag.path}
-                className={`tags-view-item${tag.path === path ? ' active' : ''}`}
-                aria-current={tag.path === path ? 'page' : undefined}
+        <nav className="tags-view-container" aria-label={t.layout.tabs}>
+          {tags.map((tag) => {
+            const tagTitle = titleFor(tag, locale) ?? tag
+            return (
+              <Dropdown
+                key={tag}
+                trigger={['contextMenu']}
+                menu={{
+                  items: [
+                    { key: 'close', label: t.layout.close, disabled: tag === HOME_TAG },
+                    { key: 'others', label: t.layout.closeOthers },
+                    { key: 'all', label: t.layout.closeAll },
+                  ],
+                  onClick: ({ key }) => {
+                    if (key === 'close') closeTag(tag)
+                    if (key === 'others') closeOthers(tag)
+                    if (key === 'all') closeAll()
+                  },
+                }}
               >
-                {tag.title}
-                {tag.path !== HOME_TAG.path && (
-                  <Tooltip title="关闭" mouseEnterDelay={0.6}>
-                    <CloseOutlined
-                      className="tag-close"
-                      aria-label={`关闭 ${tag.title}`}
-                      onClick={(e) => {
-                        e.preventDefault()
-                        e.stopPropagation()
-                        closeTag(tag.path)
-                      }}
-                    />
-                  </Tooltip>
-                )}
-              </Link>
-            </Dropdown>
-          ))}
+                <Link
+                  to={tag}
+                  className={`tags-view-item${tag === path ? ' active' : ''}`}
+                  aria-current={tag === path ? 'page' : undefined}
+                >
+                  {tagTitle}
+                  {tag !== HOME_TAG && (
+                    <Tooltip title={t.layout.close} mouseEnterDelay={0.6}>
+                      <CloseOutlined
+                        className="tag-close"
+                        aria-label={t.layout.closeTab(tagTitle)}
+                        onClick={(e) => {
+                          e.preventDefault()
+                          e.stopPropagation()
+                          closeTag(tag)
+                        }}
+                      />
+                    </Tooltip>
+                  )}
+                </Link>
+              </Dropdown>
+            )
+          })}
         </nav>
 
         <main className="app-main">

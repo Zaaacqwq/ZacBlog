@@ -1,6 +1,6 @@
 import { act, screen, waitFor } from '@testing-library/react'
 import { clearToken, setToken } from '../../shared/token'
-import { mockApi, renderAt, route, type Call } from './helpers'
+import { mockApi, renderAt, route, setLanguage, type Call } from './helpers'
 import { FIRST_RENDER_TIMEOUT, PRELOAD_TIMEOUT, preloadAdminRoutes } from '../../test/preloadAdmin'
 
 beforeAll(preloadAdminRoutes, PRELOAD_TIMEOUT)
@@ -9,6 +9,7 @@ let calls: Call[]
 
 beforeEach(() => {
   setToken('test-only-token')
+  setLanguage('zh')
   calls = mockApi((c) => {
     if (route(c) === 'GET /api/admin/me') return { data: { username: 'admin', nickname: 'Zac', avatarUrl: null } }
     if (route(c) === 'GET /api/admin/comments') return { data: { rows: [], total: 0 } }

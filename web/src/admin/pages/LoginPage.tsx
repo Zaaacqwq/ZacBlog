@@ -4,7 +4,6 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom'
 import hero from '../../public/assets/hero.jpg'
 import { useLanguage } from '../../shared/language'
-import LanguageProvider from '../../shared/LanguageProvider'
 import LanguageToggle from '../../shared/LanguageToggle'
 import { readStorage, removeStorage, writeStorage } from '../../shared/storage'
 import ThemeToggle from '../../shared/ThemeToggle'
@@ -32,17 +31,9 @@ type LoginError = { kind: 'request'; err: unknown } | { kind: 'captchaNotLoaded'
 
 /**
  * 登录页（设计稿方案 A）：铺满前台首页的大图和波浪，中间一张玻璃卡片放表单。
- * 跟随前台的中 / EN 设置（zacblog_lang）；登录后的后台页面仍只有中文。
+ * 跟随前台的中 / EN 设置（zacblog_lang，LanguageProvider 在 AdminRoot 里，登录后的后台也用它）。
  */
 export default function LoginPage() {
-  return (
-    <LanguageProvider>
-      <LoginContent />
-    </LanguageProvider>
-  )
-}
-
-function LoginContent() {
   const { locale, t: messages } = useLanguage()
   const t = messages.admin.login
   const navigate = useNavigate()

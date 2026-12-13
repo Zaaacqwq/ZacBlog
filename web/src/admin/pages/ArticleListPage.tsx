@@ -2,14 +2,21 @@ import { InboxOutlined, PlusOutlined, ReloadOutlined, SearchOutlined } from '@an
 import { App, Button, Form, Input, Popconfirm, Select, Space, Table, Tag } from 'antd'
 import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { adminApi, errorText, formatTime, type Article, type NamedItem } from '../api'
+import { adminApi, formatTime, type Article, type NamedItem } from '../api'
 import PageHeader from '../components/PageHeader'
+import { useLanguage } from '../../shared/language'
+import { useAdminT } from '../i18n'
+import { useErrorText } from '../useErrorText'
 import { usePaged } from '../usePaged'
 
 const fetchArticles = adminApi.articles
 
 export default function ArticleListPage() {
   const { message } = App.useApp()
+  const t = useAdminT()
+  const a = t.articles
+  const { locale } = useLanguage()
+  const errorText = useErrorText()
   const navigate = useNavigate()
   const [form] = Form.useForm()
   const [categories, setCategories] = useState<NamedItem[]>([])
@@ -24,7 +31,7 @@ export default function ArticleListPage() {
   const remove = async (id: number) => {
     try {
       await adminApi.deleteArticle(id)
-      message.success('删除成功')
+      message.success(t.common.deleted)
       table.reload()
     } catch (err) {
       message.error(errorText(err))
@@ -39,57 +46,57 @@ export default function ArticleListPage() {
       <PageHeader
         actions={
           <Button type="primary" icon={<PlusOutlined />} onClick={() => navigate('/admin/articles/new')}>
-            新建文章
+            {a.new}
           </Button>
         }
       />
       <div className="app-container">
         <Form form={form} layout="vertical" className="admin-filters" onFinish={table.search}>
-          <Form.Item name="keyword" label="标题">
-            <Input prefix={<SearchOutlined />} placeholder="请输入标题" allowClear style={{ width: 220 }} />
+          <Form.Item name="keyword" label={a.title}>
+            <Input prefix={<SearchOutlined />} placeholder={a.titlePlaceholder} allowClear style={{ width: 220 }} />
           </Form.Item>
-          <Form.Item name="categoryId" label="分类">
+          <Form.Item name="categoryId" label={a.category}>
             <Select
-              placeholder="全部"
+              placeholder={t.common.all}
               allowClear
               style={{ width: 140 }}
               options={categories.map((c) => ({ value: c.id, label: c.name }))}
             />
           </Form.Item>
-          <Form.Item name="tagId" label="标签">
+          <Form.Item name="tagId" label={a.tag}>
             <Select
-              placeholder="全部"
+              placeholder={t.common.all}
               allowClear
               style={{ width: 140 }}
               options={tags.map((t) => ({ value: t.id, label: t.name }))}
             />
           </Form.Item>
-          <Form.Item name="status" label="状态">
+          <Form.Item name="status" label={t.common.status}>
             <Select
-              placeholder="全部"
+              placeholder={t.common.all}
               allowClear
               style={{ width: 120 }}
               options={[
-                { value: 'published', label: '已发布' },
-                { value: 'draft', label: '草稿' },
+                { value: 'published', label: t.status.published },
+                { value: 'draft', label: t.status.draft },
               ]}
             />
           </Form.Item>
-          <Form.Item name="essay" label="类型">
+          <Form.Item name="essay" label={a.type}>
             <Select
-              placeholder="全部"
+              placeholder={t.common.all}
               allowClear
               style={{ width: 120 }}
               options={[
-                { value: false, label: '文章' },
-                { value: true, label: '随笔' },
+                { value: false, label: a.article },
+                { value: true, label: a.essay },
               ]}
             />
           </Form.Item>
           <Form.Item className="admin-filters-actions">
             <Space>
               <Button type="primary" htmlType="submit" icon={<SearchOutlined />}>
-                搜索
+                {t.common.search}
               </Button>
               <Button
                 icon={<ReloadOutlined />}
@@ -98,7 +105,7 @@ export default function ArticleListPage() {
                   table.search({})
                 }}
               >
-                重置
+                {t.common.reset}
               </Button>
             </Space>
           </Form.Item>
@@ -115,70 +122,75 @@ export default function ArticleListPage() {
             emptyText: (
               <div className="admin-empty">
                 <InboxOutlined />
-                <div>{filtered ? '没有符合条件的文章' : '还没有文章'}</div>
-                {filtered && <div className="admin-empty-hint">换个关键词，或者点“重置”</div>}
+                <div>{filtered ? a.emptyFiltered : a.empty}</div>
+                {filtered && <div className="admin-empty-hint">{a.emptyHint}</div>}
               </div>
             ),
           }}
           columns={[
             {
-              title: '标题',
+              title: a.title,
               dataIndex: 'title',
-              render: (title: string, a) => (
+              render: (title: string, row) => (
                 <Space size={4}>
-                  {a.top && <Tag className="admin-pill-ink">置顶</Tag>}
-                  {a.essay && <Tag className="admin-pill-outline">随笔</Tag>}
-                  <Link className="admin-title-link" to={`/admin/articles/${a.id}/edit`}>
+                  {row.top && <Tag className="admin-pill-ink">{a.top}</Tag>}
+                  {row.essay && <Tag className="admin-pill-outline">{a.essay}</Tag>}
+                  <Link className="admin-title-link" to={`/admin/articles/${row.id}/edit`}>
                     {title}
                   </Link>
                 </Space>
               ),
             },
-            { title: '分类', dataIndex: 'categoryName', width: 110 },
+            { title: a.category, dataIndex: 'categoryName', width: 110 },
             {
-              title: '标签',
+              title: a.tag,
               dataIndex: 'tags',
               width: 180,
-              render: (list: Article['tags']) => list.map((t) => <Tag key={t.id}>{t.name}</Tag>),
+              render: (list: Article['tags']) => list.map((tag) => <Tag key={tag.id}>{tag.name}</Tag>),
             },
             {
-              title: '状态',
+              title: t.common.status,
               dataIndex: 'status',
               width: 80,
               render: (s: Article['status']) =>
-                s === 'published' ? <Tag color="success">已发布</Tag> : <Tag color="warning">草稿</Tag>,
+                s === 'published' ? (
+                  <Tag color="success">{t.status.published}</Tag>
+                ) : (
+                  <Tag color="warning">{t.status.draft}</Tag>
+                ),
             },
             {
-              title: '阅读',
+              title: a.views,
               dataIndex: 'views',
               width: 80,
               render: (n: number) => <span className="admin-num">{n.toLocaleString()}</span>,
             },
             {
-              title: '评论',
+              title: a.comments,
               dataIndex: 'commentCount',
-              width: 80,
+              // 英文表头是大写加字距的 COMMENTS，80 放不下
+              width: locale === 'en' ? 110 : 80,
               render: (n: number) => <span className="admin-num">{n}</span>,
             },
             {
-              title: '创建时间',
+              title: t.common.createdAt,
               dataIndex: 'createdAt',
               width: 180,
-              render: (t: string) => <span className="admin-time">{formatTime(t)}</span>,
+              render: (time: string) => <span className="admin-time">{formatTime(time)}</span>,
             },
             {
-              title: '操作',
+              title: t.common.actions,
               key: 'op',
               width: 120,
               fixed: 'right',
-              render: (_, a) => (
+              render: (_, row) => (
                 <Space size={0}>
-                  <Button type="link" size="small" onClick={() => navigate(`/admin/articles/${a.id}/edit`)}>
-                    修改
+                  <Button type="link" size="small" onClick={() => navigate(`/admin/articles/${row.id}/edit`)}>
+                    {t.common.edit}
                   </Button>
-                  <Popconfirm title={`确认删除文章「${a.title}」？`} onConfirm={() => remove(a.id)}>
+                  <Popconfirm title={a.confirmDelete(row.title)} onConfirm={() => remove(row.id)}>
                     <Button type="link" size="small" danger>
-                      删除
+                      {t.common.delete}
                     </Button>
                   </Popconfirm>
                 </Space>

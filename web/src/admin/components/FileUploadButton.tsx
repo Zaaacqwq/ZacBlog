@@ -1,15 +1,17 @@
 import { UploadOutlined } from '@ant-design/icons'
 import { App, Button, Upload } from 'antd'
 import { useState } from 'react'
-import { adminApi, errorText, type FileInfo } from '../api'
+import { adminApi, type FileInfo } from '../api'
+import { useAdminT } from '../i18n'
+import { useErrorText } from '../useErrorText'
 
 const MAX_SIZE = 10 * 1024 * 1024
 
-/** 上传到 POST /admin/files，成功后回调 FileInfo */
+/** 上传到 POST /admin/files，成功后回调 FileInfo；不传 children 时按钮文字是“上传文件” */
 export default function FileUploadButton({
   onUploaded,
   accept,
-  children = '上传文件',
+  children,
   primary = false,
 }: {
   onUploaded: (file: FileInfo) => void
@@ -19,6 +21,8 @@ export default function FileUploadButton({
   primary?: boolean
 }) {
   const { message } = App.useApp()
+  const t = useAdminT().upload
+  const errorText = useErrorText()
   const [busy, setBusy] = useState(false)
   return (
     <Upload
@@ -26,14 +30,14 @@ export default function FileUploadButton({
       showUploadList={false}
       beforeUpload={(file) => {
         if (file.size > MAX_SIZE) {
-          message.error('单个文件不能超过 10MB')
+          message.error(t.tooLarge)
           return Upload.LIST_IGNORE
         }
         setBusy(true)
         adminApi
           .uploadFile(file)
           .then((info) => {
-            message.success(`已上传 ${info.name}`)
+            message.success(t.uploaded(info.name))
             onUploaded(info)
           })
           .catch((err) => message.error(errorText(err)))
@@ -42,7 +46,7 @@ export default function FileUploadButton({
       }}
     >
       <Button type={primary ? 'primary' : 'default'} icon={<UploadOutlined />} loading={busy}>
-        {children}
+        {children ?? t.button}
       </Button>
     </Upload>
   )

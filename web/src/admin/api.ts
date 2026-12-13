@@ -1,4 +1,6 @@
 import { ApiError, api, request, type PageResult } from '../shared/api'
+import type { Locale } from '../shared/language'
+import { adminTranslations, translateServerMessage } from './i18n'
 
 // 后台接口，字段与 docs/api.md 6.2、6.3 一致
 
@@ -199,15 +201,19 @@ export const adminApi = {
   deleteKeywordBlock: (id: number) => api.delete<null>(`/admin/readers/keyword-blocks/${id}`),
 }
 
-/** 把接口错误转成给人看的提示；429 带上重试秒数 */
-export function errorText(err: unknown): string {
+/**
+ * 把接口错误转成给人看的提示；429 带上重试秒数。
+ * 中文直接显示服务器的 msg（和 ZB-16 之前一样）；英文按原文查 SERVER_MESSAGES_EN，查不到的原样显示。
+ * 组件里用 useErrorText()，它总按当前语言。
+ */
+export function errorText(err: unknown, locale: Locale = 'zh'): string {
+  const t = adminTranslations[locale].errors
   if (err instanceof ApiError) {
-    if (err.status === 429) {
-      return err.retryAfter ? `操作太频繁，请 ${err.retryAfter} 秒后再试` : '操作太频繁，请稍后再试'
-    }
-    return err.message || `请求失败（${err.status}）`
+    if (err.status === 429) return t.tooFrequent(err.retryAfter)
+    if (!err.message) return t.failed(err.status)
+    return locale === 'en' ? (translateServerMessage(err.message) ?? err.message) : err.message
   }
-  return '网络错误，请稍后再试'
+  return t.network
 }
 
 /** 存库的 /profile/... 在浏览器里要加 /api 前缀；外链原样使用 */

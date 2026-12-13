@@ -1,4 +1,4 @@
-// 界面文案（中 / 英）：前台全部，加上后台的登录页（admin.login）。博主写的内容（文章、随笔、公告、About、评论）不是界面文案，不放这里、也不翻译。
+// 界面文案（中 / 英）：前台全部，加上后台的登录页（admin.login）；后台登录后的页面在 admin/i18n.ts。博主写的内容（文章、随笔、公告、About、评论）不是界面文案，不放这里、也不翻译。
 // zh 和 en 都标注为 Messages：任一语言少一个 key（或多一个）都会让 tsc 报错。
 
 export type Locale = 'zh' | 'en'
@@ -6,7 +6,7 @@ export type Locale = 'zh' | 'en'
 /** 评论提交失败时的几种情况，由 lib/errors.ts 按 HTTP 状态码映射，不展示服务器返回的 msg */
 export type ErrorKey = 'invalid' | 'blocked' | 'notFound' | 'tooFrequent' | 'server' | 'failed' | 'network'
 
-/** 后台登录页的文案。后台其余页面暂时只有中文（ZB-16 会扩展 admin 这一组） */
+/** 后台登录页的文案。后台其余页面的文案在 admin/i18n.ts */
 export interface LoginMessages {
   backToBlog: string
   /** Brand 下面那行小字 */
@@ -420,7 +420,9 @@ const en: Messages = {
         badCaptcha: 'Wrong or expired captcha.',
         badCredentials: 'Wrong username or password.',
         tooFrequent: (s) =>
-          s ? `Too many attempts. Please try again in ${s} seconds.` : 'Too many attempts. Please try again later.',
+          s
+            ? `Too many attempts. Please try again in ${s} ${s === 1 ? 'second' : 'seconds'}.`
+            : 'Too many attempts. Please try again later.',
         network: 'Network error. Please try again later.',
         failed: 'Sign-in failed. Please try again later.',
       },
