@@ -103,13 +103,13 @@ Tag      { id: number; name: string; articleCount: number }
 Comment {                    // 评论和留言共用
   id: number
   parentId: number | null    // 回复的那条；顶层为 null
-  nickname: string
+  nickname: string | null    // 前台：读者填写的昵称，旧注册读者取 sys_user.nick_name；两者都没有时为 null，由前端按当前语言显示兜底名（后台见 6.3「评论、留言审核」）
   website: string | null
   avatarUrl: string | null
   content: string
   likeCount: number
   fromAdmin: boolean         // 博主回复
-  replyToNickname: string | null // 前台：被回复那条的昵称；顶层为 null
+  replyToNickname: string | null // 前台：被回复那条的昵称；顶层为 null，被回复那条没有昵称时也为 null
   createdAt: string
   children: Comment[]        // 只有前台树形列表返回：这一楼（顶层评论）下的全部回复，按时间正序，不再嵌套
   // 以下字段只在 /admin/** 返回
@@ -271,7 +271,7 @@ AdminNotice { id: number; title: string; content: string; status: 'normal' | 'cl
 | POST | `/admin/messages/{id}/reply` | 以博主身份回复 `{ content }` |
 | DELETE | `/admin/messages/{id}` | 软删除，连同子回复 |
 
-后台列表的每一行是 `Comment` 加上后台字段（没有 `children`）：`email`（读者填写的邮箱，旧注册读者取 `sys_user.email`）、`reader`（读者标识）、`ip`、`articleId`、`articleTitle`（留言为 `null`）。`replyToNickname` 是被回复那条的昵称。
+后台列表的每一行是 `Comment` 加上后台字段（没有 `children`）：`email`（读者填写的邮箱，旧注册读者取 `sys_user.email`）、`reader`（读者标识）、`ip`、`articleId`、`articleTitle`（留言为 `null`）。`replyToNickname` 是被回复那条的昵称。后台的 `nickname` 总是字符串：没有昵称时返回「匿名」（后台只有中文）。
 
 #### 读者管理
 

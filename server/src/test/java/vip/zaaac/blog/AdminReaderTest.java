@@ -107,6 +107,27 @@ class AdminReaderTest extends IntegrationTestSupport {
                 .andExpect(jsonPath("$.data.rows[0].replyToNickname").value("旧昵称"));
     }
 
+    /** 后台只有中文：没有昵称的旧评论/留言仍显示「匿名」（前台改成返回 null，见 PublicCommentTest） */
+    @Test
+    void namelessRowsStillShowAnonymousInAdmin() throws Exception {
+        jdbc.sql("""
+                INSERT INTO cms_comment (id, parent_id, content, type, blog_id, del_flag, user_id, author_name,
+                  create_time) VALUES (21, NULL, '无名评论', '0', 1, '0', NULL, NULL, '2024-06-01 10:00:00')
+                """).update();
+        jdbc.sql("""
+                INSERT INTO cms_message (id, parent_id, content, type, del_flag, user_id, author_name, create_time)
+                VALUES (21, NULL, '无名留言', '0', '0', NULL, NULL, '2024-06-01 10:00:00')
+                """).update();
+        mvc.perform(get("/admin/comments").with(admin()).param("from", "2024-06-01").param("to", "2024-06-01"))
+                .andExpect(jsonPath("$.data.total").value(1))
+                .andExpect(jsonPath("$.data.rows[0].content").value("无名评论"))
+                .andExpect(jsonPath("$.data.rows[0].nickname").value("匿名"));
+        mvc.perform(get("/admin/messages").with(admin()).param("from", "2024-06-01").param("to", "2024-06-01"))
+                .andExpect(jsonPath("$.data.total").value(1))
+                .andExpect(jsonPath("$.data.rows[0].content").value("无名留言"))
+                .andExpect(jsonPath("$.data.rows[0].nickname").value("匿名"));
+    }
+
     @Test
     void adminReplyAndSoftDelete() throws Exception {
         String json = mvc.perform(post("/admin/comments/1/reply").with(admin())

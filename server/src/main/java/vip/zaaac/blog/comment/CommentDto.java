@@ -6,7 +6,8 @@ import java.util.List;
 
 /**
  * 前台评论/留言。顶层是楼层，children 是这一楼里的所有回复（按时间正序），
- * replyToNickname 是被回复那条的昵称。邮箱和 IP 不对外返回。
+ * replyToNickname 是被回复那条的昵称。nickname / replyToNickname 在读者没留昵称时为 null，
+ * 由前端按当前语言显示兜底名。邮箱和 IP 不对外返回。
  */
 public record CommentDto(
         long id,

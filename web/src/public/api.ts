@@ -32,7 +32,8 @@ export type Tag = Category
 export interface Comment {
   id: number
   parentId: number | null
-  nickname: string
+  /** 读者没留昵称（旧数据）时为 null，界面上显示 comments.anonymousName */
+  nickname: string | null
   website: string | null
   avatarUrl: string | null
   content: string
