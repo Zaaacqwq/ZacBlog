@@ -1,0 +1,138 @@
+/* 前台、登录页和后台共用的设计变量（ZB-13）：颜色、字体、圆角、控件高度。
+   public.css、admin/admin.css 和 admin/antdTheme.ts（antd 的 ConfigProvider token）都从这里读，不另存一份值。
+   浅色写在 :root 上（也给 [data-theme='light']，后台读取某一主题的值时要用），深色在 [data-theme='dark']，
+   主题切换见 ZB-12（shared/theme.ts、index.html 的首屏脚本）。
+   深色不是简单反色：页面底色最深，卡片、输入框、代码块逐层变亮，边框和次要文字保持可见 */
+@import url('https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600&display=swap');
+
+:root,
+[data-theme='light'] {
+  /* 字体 */
+  --font-sans: 'Avenir Next', 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  --font-brand: 'Chakra Petch', 'Titillium Web', 'Avenir Next', 'Segoe UI', sans-serif;
+  --font-serif: Georgia, 'Times New Roman', serif;
+  --font-mono: 'SFMono-Regular', Menlo, Consolas, monospace;
+  /* 圆角：卡片、输入框和小控件、胶囊 */
+  --radius-card: 24px;
+  --radius-control: 14px;
+  --radius-pill: 999px;
+  /* 控件高度：普通、大号（登录页）、小号 */
+  --control-height: 38px;
+  --control-height-lg: 46px;
+  --control-height-sm: 30px;
+
+  /* 首页大图和登录页大图上盖的渐变（两种主题一样） */
+  --hero-overlay: linear-gradient(180deg, rgba(10, 16, 27, 0.34) 0%, rgba(10, 16, 27, 0.58) 100%);
+
+  /* 颜色 */
+  --ink: #1d2433;
+  --ink-soft: rgba(29, 36, 51, 0.72);
+  --ink-muted: rgba(29, 36, 51, 0.56);
+  --ink-faint: rgba(29, 36, 51, 0.45);
+  --ink-body: rgba(29, 36, 51, 0.86);
+  --ink-strong: #000;
+  --line: rgba(29, 36, 51, 0.08);
+  --line-faint: rgba(29, 36, 51, 0.07);
+  --line-strong: rgba(29, 36, 51, 0.1);
+  --card: rgba(255, 255, 255, 0.92);
+  --shadow: 0 18px 48px rgba(18, 27, 43, 0.08);
+  --chip: #f5f5f5;
+  --chip-hover: #eeeeee;
+  --chip-active: #e8e8e8;
+  --accent: #dedede;
+  --page-bg: #ffffff;
+  /* 导航栏：普通页面是白色玻璃，压在首页大图上时是灰色玻璃 */
+  --nav-bg: rgba(255, 255, 255, 0.78);
+  --nav-bg-hero: rgba(225, 225, 225, 0.86);
+  --nav-glass: rgba(255, 255, 255, 0.52);
+  --nav-field: rgba(255, 255, 255, 0.58);
+  --nav-mobile-bg: rgba(255, 255, 255, 0.92);
+  --nav-mobile-active: rgba(17, 17, 17, 0.045);
+  --btn-bg: #eef0f2;
+  --pill-line: rgba(29, 36, 51, 0.18);
+  --wave-1: rgba(255, 255, 255, 0.56);
+  --wave-2: rgba(244, 244, 244, 0.72);
+  --wave-3: rgba(241, 241, 241, 0.9);
+  --wave-4: #f2f2f2;
+  --wave-fade-mid: #f7f7f7;
+  --md-rule: rgba(29, 36, 51, 0.25);
+  --md-link: #2e5aac;
+  --md-code-bg: #f5f6f7;
+  --md-line: #e2e4e8;
+  --timeline-line: rgba(29, 36, 51, 0.16);
+  --timeline-dot: #777;
+  --avatar-bg: #c9cbd0;
+  --avatar-ink: #ffffff;
+  --input-bg: #f4f5f6;
+  --input-focus-line: rgba(29, 36, 51, 0.24);
+  --input-focus-bg: #ffffff;
+  --error-bg: #fdecec;
+  --error-ink: #b42318;
+  --success-bg: #ecf7ef;
+  --success-ink: #1d6b3a;
+  --floor-bg: #ffffff;
+  --nested-bg: #f8f9f9;
+  --badge-bg: #1d2433;
+  --badge-ink: #ffffff;
+  --footer-line: rgba(23, 32, 51, 0.1);
+  --footer-bg: rgba(255, 255, 255, 0.78);
+  /* 后台和登录页新增的语义色：警告（草稿等状态）、弹层的实色底 */
+  --warn-bg: #fdf3e2;
+  --warn-ink: #8a5a00;
+  --elevated: #ffffff;
+}
+[data-theme='dark'] {
+  --ink: #e6e9ef;
+  --ink-soft: rgba(230, 233, 239, 0.74);
+  --ink-muted: rgba(230, 233, 239, 0.58);
+  --ink-faint: rgba(230, 233, 239, 0.48);
+  --ink-body: rgba(230, 233, 239, 0.88);
+  --ink-strong: #ffffff;
+  --line: rgba(255, 255, 255, 0.09);
+  --line-faint: rgba(255, 255, 255, 0.08);
+  --line-strong: rgba(255, 255, 255, 0.12);
+  --card: rgba(25, 29, 37, 0.92);
+  --shadow: 0 18px 48px rgba(0, 0, 0, 0.32);
+  --chip: #252b35;
+  --chip-hover: #2c333e;
+  --chip-active: #343c49;
+  --accent: #3a4352;
+  --page-bg: #0f1218;
+  --nav-bg: rgba(24, 28, 36, 0.8);
+  --nav-bg-hero: rgba(30, 34, 42, 0.78);
+  --nav-glass: rgba(255, 255, 255, 0.04);
+  --nav-field: rgba(255, 255, 255, 0.06);
+  --nav-mobile-bg: rgba(24, 28, 36, 0.96);
+  --nav-mobile-active: rgba(255, 255, 255, 0.07);
+  --btn-bg: #262c37;
+  --pill-line: rgba(255, 255, 255, 0.2);
+  --wave-1: rgba(15, 18, 24, 0.56);
+  --wave-2: rgba(17, 20, 26, 0.72);
+  --wave-3: rgba(18, 21, 28, 0.9);
+  --wave-4: #13171e;
+  --wave-fade-mid: #11141b;
+  --md-rule: rgba(255, 255, 255, 0.22);
+  --md-link: #8db4f5;
+  --md-code-bg: #1f252f;
+  --md-line: #363e4b;
+  --timeline-line: rgba(255, 255, 255, 0.18);
+  --timeline-dot: #8a93a3;
+  --avatar-bg: #3a4150;
+  --avatar-ink: #d3d8e0;
+  --input-bg: #1f242d;
+  --input-focus-line: rgba(255, 255, 255, 0.26);
+  --input-focus-bg: #262c36;
+  --error-bg: rgba(240, 68, 56, 0.16);
+  --error-ink: #fda29b;
+  --success-bg: rgba(50, 180, 100, 0.16);
+  --success-ink: #75e0a7;
+  --floor-bg: #1c212a;
+  --nested-bg: #161a21;
+  --badge-bg: #e6e9ef;
+  --badge-ink: #151a22;
+  --footer-line: rgba(255, 255, 255, 0.1);
+  --footer-bg: rgba(24, 28, 36, 0.8);
+  --warn-bg: rgba(247, 178, 60, 0.16);
+  --warn-ink: #f7c873;
+  --elevated: #1c212a;
+}

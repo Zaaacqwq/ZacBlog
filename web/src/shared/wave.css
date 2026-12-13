@@ -1,0 +1,63 @@
+/* 首页大图和登录页底部的波浪（shared/Wave.tsx）；四层颜色是 tokens.css 的 --wave-1…4，深色模式下跟着变 */
+.wave-wrapper {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  z-index: 2;
+  pointer-events: none;
+}
+.waves {
+  display: block;
+  width: 100%;
+  height: 15vh;
+  min-height: 100px;
+  max-height: 150px;
+}
+.wave-fade {
+  height: 120px;
+  margin-top: -10px;
+  background: linear-gradient(180deg, var(--wave-4) 0%, var(--wave-fade-mid) 48%, var(--page-bg) 100%);
+}
+.parallax > use {
+  animation: move-forever 25s cubic-bezier(0.55, 0.5, 0.45, 0.5) infinite;
+}
+.parallax > use:nth-child(1) {
+  fill: var(--wave-1);
+  animation-delay: -2s;
+  animation-duration: 7s;
+}
+.parallax > use:nth-child(2) {
+  fill: var(--wave-2);
+  animation-delay: -3s;
+  animation-duration: 10s;
+}
+.parallax > use:nth-child(3) {
+  fill: var(--wave-3);
+  animation-delay: -4s;
+  animation-duration: 13s;
+}
+.parallax > use:nth-child(4) {
+  fill: var(--wave-4);
+  animation-delay: -5s;
+  animation-duration: 20s;
+}
+@keyframes move-forever {
+  0% {
+    transform: translate3d(-90px, 0, 0);
+  }
+  100% {
+    transform: translate3d(85px, 0, 0);
+  }
+}
+@media (max-width: 768px) {
+  .waves {
+    height: 40px;
+    min-height: 40px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .parallax > use {
+    animation: none;
+  }
+}

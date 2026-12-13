@@ -1,119 +1,11 @@
-/* 前台样式：参照旧站 frontend/src/views/cms（NavBar.vue、cmsIndex.vue、rightSidebar.vue 等） */
-@import url('https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600&display=swap');
-
-/* 颜色变量：:root 是浅色（原来的值），[data-theme='dark'] 是深色。
-   深色不是简单反色：页面底色最深，卡片、输入框、代码块逐层变亮，边框和次要文字保持可见 */
-:root {
-  --ink: #1d2433;
-  --ink-soft: rgba(29, 36, 51, 0.72);
-  --ink-muted: rgba(29, 36, 51, 0.56);
-  --ink-faint: rgba(29, 36, 51, 0.45);
-  --ink-body: rgba(29, 36, 51, 0.86);
-  --ink-strong: #000;
-  --line: rgba(29, 36, 51, 0.08);
-  --line-faint: rgba(29, 36, 51, 0.07);
-  --line-strong: rgba(29, 36, 51, 0.1);
-  --card: rgba(255, 255, 255, 0.92);
-  --shadow: 0 18px 48px rgba(18, 27, 43, 0.08);
-  --chip: #f5f5f5;
-  --chip-hover: #eeeeee;
-  --chip-active: #e8e8e8;
-  --accent: #dedede;
-  --page-bg: #ffffff;
-  /* 导航栏：普通页面是白色玻璃，压在首页大图上时是灰色玻璃 */
-  --nav-bg: rgba(255, 255, 255, 0.78);
-  --nav-bg-hero: rgba(225, 225, 225, 0.86);
-  --nav-glass: rgba(255, 255, 255, 0.52);
-  --nav-field: rgba(255, 255, 255, 0.58);
-  --nav-mobile-bg: rgba(255, 255, 255, 0.92);
-  --nav-mobile-active: rgba(17, 17, 17, 0.045);
-  --btn-bg: #eef0f2;
-  --pill-line: rgba(29, 36, 51, 0.18);
-  --wave-1: rgba(255, 255, 255, 0.56);
-  --wave-2: rgba(244, 244, 244, 0.72);
-  --wave-3: rgba(241, 241, 241, 0.9);
-  --wave-4: #f2f2f2;
-  --wave-fade-mid: #f7f7f7;
-  --md-rule: rgba(29, 36, 51, 0.25);
-  --md-link: #2e5aac;
-  --md-code-bg: #f5f6f7;
-  --md-line: #e2e4e8;
-  --timeline-line: rgba(29, 36, 51, 0.16);
-  --timeline-dot: #777;
-  --avatar-bg: #c9cbd0;
-  --avatar-ink: #ffffff;
-  --input-bg: #f4f5f6;
-  --input-focus-line: rgba(29, 36, 51, 0.24);
-  --input-focus-bg: #ffffff;
-  --error-bg: #fdecec;
-  --error-ink: #b42318;
-  --success-bg: #ecf7ef;
-  --success-ink: #1d6b3a;
-  --floor-bg: #ffffff;
-  --nested-bg: #f8f9f9;
-  --badge-bg: #1d2433;
-  --badge-ink: #ffffff;
-  --footer-line: rgba(23, 32, 51, 0.1);
-  --footer-bg: rgba(255, 255, 255, 0.78);
-}
-[data-theme='dark'] {
-  --ink: #e6e9ef;
-  --ink-soft: rgba(230, 233, 239, 0.74);
-  --ink-muted: rgba(230, 233, 239, 0.58);
-  --ink-faint: rgba(230, 233, 239, 0.48);
-  --ink-body: rgba(230, 233, 239, 0.88);
-  --ink-strong: #ffffff;
-  --line: rgba(255, 255, 255, 0.09);
-  --line-faint: rgba(255, 255, 255, 0.08);
-  --line-strong: rgba(255, 255, 255, 0.12);
-  --card: rgba(25, 29, 37, 0.92);
-  --shadow: 0 18px 48px rgba(0, 0, 0, 0.32);
-  --chip: #252b35;
-  --chip-hover: #2c333e;
-  --chip-active: #343c49;
-  --accent: #3a4352;
-  --page-bg: #0f1218;
-  --nav-bg: rgba(24, 28, 36, 0.8);
-  --nav-bg-hero: rgba(30, 34, 42, 0.78);
-  --nav-glass: rgba(255, 255, 255, 0.04);
-  --nav-field: rgba(255, 255, 255, 0.06);
-  --nav-mobile-bg: rgba(24, 28, 36, 0.96);
-  --nav-mobile-active: rgba(255, 255, 255, 0.07);
-  --btn-bg: #262c37;
-  --pill-line: rgba(255, 255, 255, 0.2);
-  --wave-1: rgba(15, 18, 24, 0.56);
-  --wave-2: rgba(17, 20, 26, 0.72);
-  --wave-3: rgba(18, 21, 28, 0.9);
-  --wave-4: #13171e;
-  --wave-fade-mid: #11141b;
-  --md-rule: rgba(255, 255, 255, 0.22);
-  --md-link: #8db4f5;
-  --md-code-bg: #1f252f;
-  --md-line: #363e4b;
-  --timeline-line: rgba(255, 255, 255, 0.18);
-  --timeline-dot: #8a93a3;
-  --avatar-bg: #3a4150;
-  --avatar-ink: #d3d8e0;
-  --input-bg: #1f242d;
-  --input-focus-line: rgba(255, 255, 255, 0.26);
-  --input-focus-bg: #262c36;
-  --error-bg: rgba(240, 68, 56, 0.16);
-  --error-ink: #fda29b;
-  --success-bg: rgba(50, 180, 100, 0.16);
-  --success-ink: #75e0a7;
-  --floor-bg: #1c212a;
-  --nested-bg: #161a21;
-  --badge-bg: #e6e9ef;
-  --badge-ink: #151a22;
-  --footer-line: rgba(255, 255, 255, 0.1);
-  --footer-bg: rgba(24, 28, 36, 0.8);
-}
+/* 前台样式：参照旧站 frontend/src/views/cms（NavBar.vue、cmsIndex.vue、rightSidebar.vue 等）。
+   颜色、字体、圆角等设计变量在 shared/tokens.css（main.tsx 全局加载），这里只引用 */
 
 body {
   margin: 0;
   color: var(--ink);
   background: var(--page-bg);
-  font-family: 'Avenir Next', 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
 }
 
@@ -174,40 +66,6 @@ body {
 }
 .site-nav.on-hero {
   background: var(--nav-bg-hero);
-}
-.brand {
-  display: inline-flex;
-  align-items: center;
-  gap: 14px;
-}
-.brand-badge {
-  width: 48px;
-  height: 48px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 16px;
-  background: #ffffff;
-  box-shadow: 0 10px 22px rgba(18, 27, 43, 0.1);
-}
-.brand-badge img {
-  width: 44px;
-  height: 44px;
-  object-fit: contain;
-}
-.brand-copy {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-.brand-copy strong {
-  font-size: 1rem;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-}
-.brand-copy small {
-  color: var(--ink-muted);
-  letter-spacing: 0.04em;
 }
 .nav-menu {
   justify-self: center;
@@ -369,7 +227,7 @@ body {
   content: '';
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg, rgba(10, 16, 27, 0.34) 0%, rgba(10, 16, 27, 0.58) 100%);
+  background: var(--hero-overlay);
 }
 .hero-content {
   position: relative;
@@ -381,7 +239,7 @@ body {
 .hero-title {
   margin: 0;
   padding-bottom: 28px;
-  font-family: 'Chakra Petch', 'Titillium Web', 'Avenir Next', 'Segoe UI', sans-serif;
+  font-family: var(--font-brand);
   font-size: clamp(3.6rem, 9vw, 7.2rem);
   font-weight: 600;
   letter-spacing: 0.06em;
@@ -402,57 +260,6 @@ body {
   from {
     opacity: 0;
     transform: translateY(24px);
-  }
-}
-.wave-wrapper {
-  position: absolute;
-  left: 0;
-  bottom: 0;
-  width: 100%;
-  z-index: 2;
-  pointer-events: none;
-}
-.waves {
-  display: block;
-  width: 100%;
-  height: 15vh;
-  min-height: 100px;
-  max-height: 150px;
-}
-.wave-fade {
-  height: 120px;
-  margin-top: -10px;
-  background: linear-gradient(180deg, var(--wave-4) 0%, var(--wave-fade-mid) 48%, var(--page-bg) 100%);
-}
-.parallax > use {
-  animation: move-forever 25s cubic-bezier(0.55, 0.5, 0.45, 0.5) infinite;
-}
-.parallax > use:nth-child(1) {
-  fill: var(--wave-1);
-  animation-delay: -2s;
-  animation-duration: 7s;
-}
-.parallax > use:nth-child(2) {
-  fill: var(--wave-2);
-  animation-delay: -3s;
-  animation-duration: 10s;
-}
-.parallax > use:nth-child(3) {
-  fill: var(--wave-3);
-  animation-delay: -4s;
-  animation-duration: 13s;
-}
-.parallax > use:nth-child(4) {
-  fill: var(--wave-4);
-  animation-delay: -5s;
-  animation-duration: 20s;
-}
-@keyframes move-forever {
-  0% {
-    transform: translate3d(-90px, 0, 0);
-  }
-  100% {
-    transform: translate3d(85px, 0, 0);
   }
 }
 .home-content {
@@ -484,7 +291,7 @@ body {
 .card {
   box-sizing: border-box;
   border: 1px solid var(--line);
-  border-radius: 24px;
+  border-radius: var(--radius-card);
   background: var(--card);
   box-shadow: var(--shadow);
   animation: fade-up 0.5s ease both;
@@ -687,7 +494,7 @@ body {
 }
 .profile-card h3 {
   margin: 14px 0 6px;
-  font-family: Georgia, 'Times New Roman', serif;
+  font-family: var(--font-serif);
   font-size: 1.5rem;
   font-weight: 400;
 }
@@ -819,7 +626,7 @@ body {
 }
 .post-title {
   margin: 0 0 14px;
-  font-family: Georgia, 'Times New Roman', serif;
+  font-family: var(--font-serif);
   font-size: clamp(2rem, 4vw, 3rem);
   font-weight: 400;
 }
@@ -869,7 +676,7 @@ body {
   overflow-x: auto;
 }
 .markdown-body code {
-  font-family: 'SFMono-Regular', Menlo, Consolas, monospace;
+  font-family: var(--font-mono);
   font-size: 0.9em;
 }
 .markdown-body blockquote {
@@ -950,7 +757,7 @@ body {
 }
 .note-card h3 {
   margin: 8px 0;
-  font-family: Georgia, 'Times New Roman', serif;
+  font-family: var(--font-serif);
   font-size: 1.35rem;
   font-weight: 400;
 }
@@ -1013,7 +820,7 @@ body {
   width: 100%;
   padding: 10px 12px;
   border: 1px solid var(--line);
-  border-radius: 14px;
+  border-radius: var(--radius-control);
   background: var(--input-bg);
   font: inherit;
   font-size: 14px;
@@ -1268,10 +1075,6 @@ body {
   .comment-form-fields {
     grid-template-columns: minmax(0, 1fr);
   }
-  .waves {
-    height: 40px;
-    min-height: 40px;
-  }
   .timeline {
     margin-left: 12px;
   }
@@ -1281,7 +1084,6 @@ body {
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .parallax > use,
   .card,
   .hero-content {
     animation: none;

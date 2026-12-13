@@ -26,7 +26,7 @@ describe('routes', () => {
   it('sends anonymous visitors of the admin to the login page', async () => {
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response('{}', { status: 500 })))
     renderAt('/admin')
-    expect(await screen.findByText('Zac Admin System')).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: '登录后台' })).toBeInTheDocument()
     vi.unstubAllGlobals()
   })
 
@@ -44,7 +44,14 @@ describe('routes', () => {
       act(() => {
         void router.navigate('/admin/login')
       })
-      expect(await screen.findByText('Zac Admin System')).toBeInTheDocument()
+      expect(await screen.findByRole('heading', { name: '登录后台' })).toBeInTheDocument()
+      expect(document.documentElement.dataset.theme).toBe('dark')
+      expect(screen.getByRole('button', { name: /^主题：/ })).toHaveAccessibleName('主题：深色，点击切换为跟随系统')
+
+      // 登录页的“回到博客”回到前台，主题不变
+      fireEvent.click(screen.getByRole('link', { name: '回到博客' }))
+      expect(await screen.findByRole('heading', { name: "Zac's Blog" })).toBeInTheDocument()
+      expect(router.state.location.pathname).toBe('/')
       expect(document.documentElement.dataset.theme).toBe('dark')
 
       // “刷新”：卸载后重新挂载，读回保存的选择；系统是浅色也不影响
@@ -52,7 +59,9 @@ describe('routes', () => {
       document.documentElement.removeAttribute('data-theme')
       renderAt('/')
       // 首页大图里还有一个 header，直接找按钮（移动端菜单没展开时只有一个）
-      expect(await screen.findByRole('button', { name: /^主题：/ })).toHaveAccessibleName('主题：深色，点击切换为跟随系统')
+      expect(await screen.findByRole('button', { name: /^主题：/ })).toHaveAccessibleName(
+        '主题：深色，点击切换为跟随系统',
+      )
       expect(document.documentElement.dataset.theme).toBe('dark')
     } finally {
       system.restore()
