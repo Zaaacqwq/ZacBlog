@@ -1,5 +1,5 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react'
-import { translations, type Locale } from '../lib/translations'
+import { translations, type Locale } from '../../shared/translations'
 import { fail, mockApi, ok, renderAt, setLanguage } from './helpers'
 
 afterEach(() => {

@@ -1,6 +1,6 @@
 import { fireEvent, screen, waitFor } from '@testing-library/react'
 import CommentForm from '../components/CommentForm'
-import { translations, type Locale } from '../lib/translations'
+import { translations, type Locale } from '../../shared/translations'
 import { fail, mockApi, ok, renderWithLanguage } from './helpers'
 
 afterEach(() => {

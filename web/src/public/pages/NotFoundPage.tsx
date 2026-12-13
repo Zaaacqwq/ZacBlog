@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { useT } from '../lib/language'
+import { useT } from '../../shared/language'
 
 export default function NotFoundPage() {
   const t = useT().notFound

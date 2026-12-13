@@ -70,10 +70,20 @@ function mockNarrow() {
   return () => Object.defineProperty(window, 'matchMedia', { configurable: true, writable: true, value: original })
 }
 
+function setBrowserLanguage(language: string) {
+  Object.defineProperty(window.navigator, 'language', { value: language, configurable: true })
+}
+
+// 登录页跟随前台的中 / EN（zacblog_lang，没存过按浏览器语言）。jsdom 默认 en-US，
+// 原有的中文用例统一用中文浏览器；英文用例自己存 en 或改浏览器语言
+beforeEach(() => setBrowserLanguage('zh-CN'))
+
 afterEach(() => {
   vi.unstubAllGlobals()
   clearToken()
   localStorage.clear()
+  // 去掉实例上的覆盖，回到 jsdom 原型上的 en-US
+  delete (window.navigator as { language?: string }).language
 })
 
 describe('route guard', () => {
@@ -209,7 +219,7 @@ describe('login', () => {
 
   it.each([
     ['wrong password', 401, '用户名或密码错误'],
-    ['wrong captcha', 400, '验证码错误'],
+    ['wrong captcha', 400, '验证码错误或已过期'],
   ])('on a %s shows the error, loads a new captcha and clears password and captcha', async (_, status, msg) => {
     const nextCaptcha = captchaReplies()
     const calls = mockApi((c) => {
@@ -280,6 +290,276 @@ describe('login', () => {
     await waitFor(() => expect(first.state.location.pathname).toBe('/admin'))
     expect(localStorage.getItem('zacblog_admin_username')).toBeNull()
   })
+})
+
+const CJK = /[\u3000-\u303f\u4e00-\u9fff\uff00-\uffef]/
+
+/** 登录页上所有看得见、读屏会读的文字：文本、placeholder、aria-label、title、alt；中 / EN 按钮本身除外 */
+function loginPageTexts() {
+  const page = document.querySelector('.admin-login') as HTMLElement
+  const texts: string[] = []
+  const walker = document.createTreeWalker(page, NodeFilter.SHOW_TEXT)
+  for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+    if (!node.parentElement?.closest('.lang-toggle') && node.textContent?.trim()) texts.push(node.textContent.trim())
+  }
+  for (const el of Array.from(page.querySelectorAll('*'))) {
+    for (const attr of ['placeholder', 'aria-label', 'title', 'alt']) {
+      const value = el.getAttribute(attr)
+      if (value) texts.push(value)
+    }
+  }
+  return texts
+}
+
+const mockCaptchaOnly = () => mockApi((c) => (route(c) === 'GET /api/auth/captcha' ? { data: CAPTCHA } : undefined))
+
+describe('login page language', () => {
+  const year = new Date().getFullYear()
+
+  it('shows everything in English when English was chosen on the public site', async () => {
+    localStorage.setItem('zacblog_lang', 'en')
+    mockCaptchaOnly()
+    renderAt('/admin/login')
+    expect(await screen.findByRole('heading', { name: 'Sign in to admin' })).toBeInTheDocument()
+    await screen.findByAltText('Captcha')
+    expect(screen.getByText("Only the blog owner can sign in. Readers don't need an account.")).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Back to blog' })).toHaveAttribute('href', '/')
+    expect(document.querySelector('.admin-login-head .brand small')).toHaveTextContent(/^Admin$/)
+    expect(screen.getByPlaceholderText('Username')).toHaveAccessibleName('Username')
+    expect(screen.getByPlaceholderText('Password')).toHaveAccessibleName('Password')
+    expect(screen.getByPlaceholderText('Captcha')).toHaveAccessibleName('Captcha')
+    expect(screen.getByText("Can't read it? Click the image for a new one")).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Get a new captcha' })).toHaveAttribute(
+      'title',
+      "Can't read it? Click the image for a new one",
+    )
+    expect(screen.getByRole('checkbox', { name: 'Remember me' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Sign in' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /^Theme: / })).toHaveAccessibleName(
+      'Theme: System, click to switch to Light',
+    )
+    expect(screen.getByText(`Copyright © 2023-${year} Zac. Essays, notes, and code.`)).toBeInTheDocument()
+    // 中 / EN 按钮和主题按钮在右上角并排，都是圆形玻璃按钮
+    const toggle = screen.getByRole('button', { name: 'Switch to Chinese' })
+    expect(toggle).toHaveTextContent('中')
+    expect(toggle).toHaveClass('lang-toggle', 'admin-glass-pill', 'round')
+    expect(toggle.parentElement).toBe(screen.getByRole('button', { name: /^Theme: / }).parentElement)
+    expect(document.documentElement).toHaveAttribute('lang', 'en')
+    expect(loginPageTexts().filter((text) => CJK.test(text))).toEqual([])
+  })
+
+  it('shows the page in Chinese exactly as before when Chinese was chosen', async () => {
+    setBrowserLanguage('en-US')
+    localStorage.setItem('zacblog_lang', 'zh')
+    mockCaptchaOnly()
+    renderAt('/admin/login')
+    expect(await screen.findByRole('heading', { name: '登录后台' })).toBeInTheDocument()
+    await screen.findByAltText('验证码')
+    expect(document.querySelector('.admin-login-head .brand small')).toHaveTextContent(/^后台$/)
+    expect(screen.getByRole('link', { name: '回到博客' })).toBeInTheDocument()
+    expect(screen.getByPlaceholderText('账号')).toHaveAccessibleName('账号')
+    expect(screen.getByPlaceholderText('密码')).toHaveAccessibleName('密码')
+    expect(screen.getByPlaceholderText('验证码')).toHaveAccessibleName('验证码')
+    expect(screen.getByRole('button', { name: '换一张验证码' })).toHaveAttribute('title', '看不清？点图换一张')
+    expect(screen.getByRole('button', { name: /^主题：/ })).toHaveAccessibleName('主题：跟随系统，点击切换为浅色')
+    expect(screen.getByRole('button', { name: '切换到英文' })).toHaveTextContent('EN')
+    expect(screen.getByText(`Copyright © 2023-${year} Zac。随笔、笔记与代码。`)).toBeInTheDocument()
+    expect(document.documentElement).toHaveAttribute('lang', 'zh-CN')
+  })
+
+  it.each([
+    ['zh-CN', '登录后台', 'zh-CN'],
+    ['zh-TW', '登录后台', 'zh-CN'],
+    ['en-US', 'Sign in to admin', 'en'],
+    ['fr-FR', 'Sign in to admin', 'en'],
+  ])('with nothing saved follows the browser language %s like the public site', async (browser, heading, lang) => {
+    setBrowserLanguage(browser)
+    mockCaptchaOnly()
+    renderAt('/admin/login')
+    expect(await screen.findByRole('heading', { name: heading })).toBeInTheDocument()
+    expect(document.documentElement).toHaveAttribute('lang', lang)
+    expect(localStorage.getItem('zacblog_lang')).toBeNull()
+  })
+
+  it('switches language in place, keeping what was typed, and saves the choice', async () => {
+    localStorage.setItem('zacblog_lang', 'en')
+    const calls = mockCaptchaOnly()
+    const router = renderAt('/admin/login?redirect=%2Fadmin%2Ffiles')
+    await screen.findByAltText('Captcha')
+    fireEvent.change(field('Username'), { target: { value: 'admin' } })
+    fireEvent.change(field('Password'), { target: { value: 'test-only-password' } })
+    fireEvent.change(field('Captcha'), { target: { value: '7' } })
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Remember me' }))
+    const heading = screen.getByRole('heading', { name: 'Sign in to admin' })
+
+    fireEvent.click(screen.getByRole('button', { name: 'Switch to Chinese' }))
+    expect(heading).toHaveTextContent('登录后台') // 同一个元素：没有重新挂载
+    expect(field('账号').value).toBe('admin')
+    expect(field('密码').value).toBe('test-only-password')
+    expect(field('验证码').value).toBe('7')
+    expect(screen.getByRole('checkbox', { name: '记住我' })).toBeChecked()
+    expect(screen.getByAltText('验证码')).toHaveAttribute('src', CAPTCHA.image)
+    expect(calls.filter((c) => route(c) === 'GET /api/auth/captcha')).toHaveLength(1)
+    expect(localStorage.getItem('zacblog_lang')).toBe('zh')
+    expect(document.documentElement).toHaveAttribute('lang', 'zh-CN')
+    expect(router.state.location.pathname + router.state.location.search).toBe('/admin/login?redirect=%2Fadmin%2Ffiles')
+
+    fireEvent.click(screen.getByRole('button', { name: '切换到英文' }))
+    expect(heading).toHaveTextContent('Sign in to admin')
+    expect(field('Username').value).toBe('admin')
+    expect(localStorage.getItem('zacblog_lang')).toBe('en')
+    expect(document.documentElement).toHaveAttribute('lang', 'en')
+  })
+
+  it(
+    'shares the choice with the public site both ways',
+    async () => {
+      setBrowserLanguage('en-US')
+      mockCaptchaOnly()
+      const router = renderAt('/about')
+      const nav = async () => within((await waitFor(() => document.querySelector('.site-nav'))) as HTMLElement)
+      // 前台选中文，再从导航栏的登录链接进入登录页
+      fireEvent.click((await nav()).getByRole('button', { name: 'Switch to Chinese' }))
+      fireEvent.click((await nav()).getByRole('link', { name: '登录' }))
+      expect(await screen.findByRole('heading', { name: '登录后台' })).toBeInTheDocument()
+      expect(document.documentElement).toHaveAttribute('lang', 'zh-CN')
+
+      // 登录页切回英文，回到前台也是英文
+      fireEvent.click(screen.getByRole('button', { name: '切换到英文' }))
+      fireEvent.click(screen.getByRole('link', { name: 'Back to blog' }))
+      await waitFor(() => expect(router.state.location.pathname).toBe('/'))
+      expect(await (await nav()).findByRole('link', { name: 'Login' })).toBeInTheDocument()
+      expect(document.documentElement).toHaveAttribute('lang', 'en')
+    },
+    FIRST_RENDER_TIMEOUT,
+  )
+
+  it('shows the empty-field messages in the current language and updates them on switch', async () => {
+    localStorage.setItem('zacblog_lang', 'en')
+    const calls = mockCaptchaOnly()
+    renderAt('/admin/login')
+    await screen.findByAltText('Captcha')
+    fireEvent.click(screen.getByRole('button', { name: 'Sign in' }))
+    expect(await screen.findByText('Please enter your username')).toBeInTheDocument()
+    expect(await screen.findByText('Please enter your password')).toBeInTheDocument()
+    expect(await screen.findByText('Please enter the captcha')).toBeInTheDocument()
+    expect(calls.some((c) => route(c) === 'POST /api/auth/login')).toBe(false)
+
+    fireEvent.click(screen.getByRole('button', { name: 'Switch to Chinese' }))
+    expect(await screen.findByText('请输入您的账号')).toBeInTheDocument()
+    expect(await screen.findByText('请输入您的密码')).toBeInTheDocument()
+    expect(await screen.findByText('请输入验证码')).toBeInTheDocument()
+  })
+
+  it.each([
+    ['wrong password', { status: 401, msg: '用户名或密码错误' }, 'Wrong username or password.'],
+    ['wrong or expired captcha', { status: 400, msg: '验证码错误或已过期' }, 'Wrong or expired captcha.'],
+    [
+      'rate limit',
+      { status: 429, msg: '请求太频繁，请稍后再试', headers: { 'Retry-After': '42' } },
+      'Too many attempts. Please try again in 42 seconds.',
+    ],
+    ['network failure', 'network', 'Network error. Please try again later.'],
+  ] as const)('in English shows a %s in English with the captcha note', async (_, reply, text) => {
+    localStorage.setItem('zacblog_lang', 'en')
+    const nextCaptcha = captchaReplies()
+    mockApi((c) => {
+      if (route(c) === 'GET /api/auth/captcha') return nextCaptcha()
+      if (route(c) === 'POST /api/auth/login') {
+        if (reply === 'network') throw new TypeError('Failed to fetch')
+        return { ...reply }
+      }
+    })
+    renderAt('/admin/login')
+    await screen.findByAltText('Captcha')
+    fireEvent.change(field('Username'), { target: { value: 'admin' } })
+    fireEvent.change(field('Password'), { target: { value: 'test-only-password' } })
+    fireEvent.change(field('Captcha'), { target: { value: '3' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Sign in' }))
+    await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent(`${text} A new captcha has been loaded.`))
+    expect(screen.getByRole('alert').textContent).not.toMatch(CJK)
+    await waitFor(() => expect(screen.getByAltText('Captcha')).toHaveAttribute('src', 'data:image/png;base64,AA2'))
+    expect(field('Password').value).toBe('')
+  })
+
+  it('translates an error already on screen when the language is switched', async () => {
+    localStorage.setItem('zacblog_lang', 'en')
+    const nextCaptcha = captchaReplies()
+    mockApi((c) => {
+      if (route(c) === 'GET /api/auth/captcha') return nextCaptcha()
+      if (route(c) === 'POST /api/auth/login') return { status: 401, msg: '用户名或密码错误' }
+    })
+    renderAt('/admin/login')
+    await screen.findByAltText('Captcha')
+    fireEvent.change(field('Username'), { target: { value: 'admin' } })
+    fireEvent.change(field('Password'), { target: { value: 'test-only-password' } })
+    fireEvent.change(field('Captcha'), { target: { value: '3' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Sign in' }))
+    await waitFor(() =>
+      expect(screen.getByRole('alert')).toHaveTextContent('Wrong username or password. A new captcha has been loaded.'),
+    )
+    fireEvent.click(screen.getByRole('button', { name: 'Switch to Chinese' }))
+    expect(screen.getByRole('alert')).toHaveTextContent('用户名或密码错误。验证码已换一张。')
+  })
+
+  it('does not claim a new captcha when loading it failed', async () => {
+    localStorage.setItem('zacblog_lang', 'en')
+    let captchas = 0
+    mockApi((c) => {
+      if (route(c) === 'GET /api/auth/captcha') {
+        if (++captchas > 1) throw new TypeError('Failed to fetch')
+        return { data: CAPTCHA }
+      }
+      if (route(c) === 'POST /api/auth/login') return { status: 401, msg: '用户名或密码错误' }
+    })
+    renderAt('/admin/login')
+    await screen.findByAltText('Captcha')
+    fireEvent.change(field('Username'), { target: { value: 'admin' } })
+    fireEvent.change(field('Password'), { target: { value: 'test-only-password' } })
+    fireEvent.change(field('Captcha'), { target: { value: '3' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Sign in' }))
+    await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent('Network error. Please try again later.'))
+    expect(screen.getByRole('alert')).not.toHaveTextContent('A new captcha')
+    expect(screen.queryByAltText('Captcha')).not.toBeInTheDocument()
+  })
+
+  it(
+    'after an English sign-in the admin itself stays Chinese',
+    async () => {
+      localStorage.setItem('zacblog_lang', 'en')
+      let finishLogin: () => void = () => {}
+      mockApi((c) => {
+        const r = route(c)
+        if (r === 'GET /api/auth/captcha') return { data: CAPTCHA }
+        if (r === 'POST /api/auth/login')
+          return new Promise((resolve) => {
+            finishLogin = () => resolve({ data: { token: 'test-only-jwt', expiresAt: '' } })
+          })
+        if (r === 'GET /api/admin/me') return { data: ME }
+        if (r === 'GET /api/admin/dashboard') return { data: DASHBOARD }
+      })
+      const router = renderAt('/admin/login')
+      await screen.findByAltText('Captcha')
+      fireEvent.change(field('Username'), { target: { value: 'admin' } })
+      fireEvent.change(field('Password'), { target: { value: 'test-only-password' } })
+      fireEvent.change(field('Captcha'), { target: { value: '7' } })
+      fireEvent.click(screen.getByRole('button', { name: 'Sign in' }))
+      expect(await screen.findByRole('button', { name: /Signing in…/ })).toBeInTheDocument()
+      act(() => finishLogin())
+
+      await waitFor(() => expect(router.state.location.pathname).toBe('/admin'))
+      expect(await screen.findByRole('link', { name: 'Zac Blog 后台首页' })).toBeInTheDocument()
+      const labels = Array.from(screen.getByRole('menu').querySelectorAll('[role="menuitem"]')).map((el) =>
+        el.textContent?.trim(),
+      )
+      expect(labels).toEqual(['首页', '文章', '分类', '标签', '评论', '留言', '读者管理', '通知公告', '文件'])
+      expect(screen.queryByRole('button', { name: /Switch to/ })).not.toBeInTheDocument()
+      // 离开登录页后不再是英文的 <html lang>
+      expect(document.documentElement.getAttribute('lang')).not.toBe('en')
+      expect(localStorage.getItem('zacblog_lang')).toBe('en')
+    },
+    FIRST_RENDER_TIMEOUT,
+  )
 })
 
 describe('layout', () => {

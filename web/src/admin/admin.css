@@ -771,6 +771,19 @@ body:has(.admin-root) {
   justify-content: center;
   font-size: 18px;
 }
+/* 右上角：中 / EN 和主题两个圆形玻璃按钮并排 */
+.admin-login-tools {
+  display: flex;
+  gap: 10px;
+}
+/* 中 / EN 是文字不是图标；压过前台 public.css 里 .lang-toggle 的尺寸（从前台进来时它也已加载） */
+.admin-root .admin-glass-pill.round.lang-toggle {
+  min-width: 42px;
+  height: 42px;
+  font-family: inherit;
+  font-size: 14px;
+  letter-spacing: 0.04em;
+}
 .admin-login-word {
   position: relative;
   z-index: 1;

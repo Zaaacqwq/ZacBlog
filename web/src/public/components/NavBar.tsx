@@ -3,10 +3,10 @@ import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom'
 import '../../shared/brand.css'
 import ThemeToggle from '../../shared/ThemeToggle'
 import logo from '../assets/logo.png'
-import { useT } from '../lib/language'
-import type { Messages } from '../lib/translations'
+import { useT } from '../../shared/language'
+import type { Messages } from '../../shared/translations'
 import Icon, { type IconName } from './Icon'
-import LanguageToggle from './LanguageToggle'
+import LanguageToggle from '../../shared/LanguageToggle'
 
 const MENU: { to: string; label: keyof Messages['nav']; icon: IconName }[] = [
   { to: '/', label: 'home', icon: 'home' },

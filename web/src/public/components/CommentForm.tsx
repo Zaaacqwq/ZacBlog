@@ -2,8 +2,8 @@ import { useState, type FormEvent } from 'react'
 import { writeStorage } from '../../shared/storage'
 import { publicApi, type Comment, type CommentTarget } from '../api'
 import { describeError } from '../lib/errors'
-import { useT } from '../lib/language'
-import type { ErrorKey } from '../lib/translations'
+import { useT } from '../../shared/language'
+import type { ErrorKey } from '../../shared/translations'
 
 const PROFILE_KEY = 'zacblog_commenter'
 const MAX_CONTENT = 255

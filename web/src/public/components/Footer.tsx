@@ -1,4 +1,4 @@
-import { useT } from '../lib/language'
+import { useT } from '../../shared/language'
 
 export default function Footer() {
   const t = useT()

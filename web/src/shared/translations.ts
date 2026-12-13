@@ -1,10 +1,42 @@
-// 前台界面文案（中 / 英）。博主写的内容（文章、随笔、公告、About、评论）不是界面文案，不放这里、也不翻译。
+// 界面文案（中 / 英）：前台全部，加上后台的登录页（admin.login）。博主写的内容（文章、随笔、公告、About、评论）不是界面文案，不放这里、也不翻译。
 // zh 和 en 都标注为 Messages：任一语言少一个 key（或多一个）都会让 tsc 报错。
 
 export type Locale = 'zh' | 'en'
 
 /** 评论提交失败时的几种情况，由 lib/errors.ts 按 HTTP 状态码映射，不展示服务器返回的 msg */
 export type ErrorKey = 'invalid' | 'blocked' | 'notFound' | 'tooFrequent' | 'server' | 'failed' | 'network'
+
+/** 后台登录页的文案。后台其余页面暂时只有中文（ZB-16 会扩展 admin 这一组） */
+export interface LoginMessages {
+  backToBlog: string
+  /** Brand 下面那行小字 */
+  brandSub: string
+  title: string
+  lead: string
+  username: string
+  password: string
+  captcha: string
+  usernameRequired: string
+  passwordRequired: string
+  captchaRequired: string
+  captchaHint: string
+  refreshCaptcha: string
+  rememberMe: string
+  submit: string
+  submitting: string
+  captchaNotLoaded: string
+  captchaRenewed: string
+  /** 错误提示和“验证码已换一张”之间的连接：中文补句号，英文补空格 */
+  renewedJoin: (error: string) => string
+  /** 登录页按 HTTP 状态码显示的错误（admin/loginErrors.ts），不展示服务器返回的 msg */
+  errors: {
+    badCaptcha: string
+    badCredentials: string
+    tooFrequent: (retryAfter: number | null) => string
+    network: string
+    failed: string
+  }
+}
 
 export interface Messages {
   /** NavBar 上切换按钮显示的文字：要切到的那种语言 */
@@ -106,6 +138,7 @@ export interface Messages {
     adminBadge: string
   }
   errors: Record<ErrorKey, string>
+  admin: { login: LoginMessages }
 }
 
 const zh: Messages = {
@@ -218,6 +251,36 @@ const zh: Messages = {
     server: '服务器开小差了，请稍后再试。',
     failed: '提交失败，请稍后重试。',
     network: '网络异常，请稍后再试。',
+  },
+  admin: {
+    login: {
+      backToBlog: '回到博客',
+      brandSub: '后台',
+      title: '登录后台',
+      lead: '只有博主能登录。读者不需要账号。',
+      username: '账号',
+      password: '密码',
+      captcha: '验证码',
+      usernameRequired: '请输入您的账号',
+      passwordRequired: '请输入您的密码',
+      captchaRequired: '请输入验证码',
+      captchaHint: '看不清？点图换一张',
+      refreshCaptcha: '换一张验证码',
+      rememberMe: '记住我',
+      submit: '登录',
+      submitting: '登录中…',
+      captchaNotLoaded: '验证码还没加载出来，请点验证码图片重试',
+      captchaRenewed: '验证码已换一张。',
+      renewedJoin: (error) => (/[。！？.!?]$/.test(error) ? '' : '。'),
+      // 前四条和服务器（AuthService）及 admin/api.ts errorText 的原文一致
+      errors: {
+        badCaptcha: '验证码错误或已过期',
+        badCredentials: '用户名或密码错误',
+        tooFrequent: (s) => (s ? `操作太频繁，请 ${s} 秒后再试` : '操作太频繁，请稍后再试'),
+        network: '网络错误，请稍后再试',
+        failed: '登录失败，请稍后再试',
+      },
+    },
   },
 }
 
@@ -332,6 +395,36 @@ const en: Messages = {
     server: 'Something went wrong on our side. Please try again later.',
     failed: "Couldn't post this. Please try again later.",
     network: 'Network error. Please check your connection and try again.',
+  },
+  admin: {
+    login: {
+      backToBlog: 'Back to blog',
+      brandSub: 'Admin',
+      title: 'Sign in to admin',
+      lead: "Only the blog owner can sign in. Readers don't need an account.",
+      username: 'Username',
+      password: 'Password',
+      captcha: 'Captcha',
+      usernameRequired: 'Please enter your username',
+      passwordRequired: 'Please enter your password',
+      captchaRequired: 'Please enter the captcha',
+      captchaHint: "Can't read it? Click the image for a new one",
+      refreshCaptcha: 'Get a new captcha',
+      rememberMe: 'Remember me',
+      submit: 'Sign in',
+      submitting: 'Signing in…',
+      captchaNotLoaded: "The captcha hasn't loaded yet. Click the captcha image to try again.",
+      captchaRenewed: 'A new captcha has been loaded.',
+      renewedJoin: (error) => (/[.!?]$/.test(error) ? ' ' : '. '),
+      errors: {
+        badCaptcha: 'Wrong or expired captcha.',
+        badCredentials: 'Wrong username or password.',
+        tooFrequent: (s) =>
+          s ? `Too many attempts. Please try again in ${s} seconds.` : 'Too many attempts. Please try again later.',
+        network: 'Network error. Please try again later.',
+        failed: 'Sign-in failed. Please try again later.',
+      },
+    },
   },
 }
 

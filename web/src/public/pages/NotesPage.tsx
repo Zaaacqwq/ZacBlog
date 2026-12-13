@@ -5,7 +5,7 @@ import Pagination from '../components/Pagination'
 import { TwoColumn } from '../components/PublicLayout'
 import Sidebar from '../components/Sidebar'
 import { formatDateTime } from '../lib/content'
-import { useT } from '../lib/language'
+import { useT } from '../../shared/language'
 import { useApi } from '../lib/useApi'
 
 const PAGE_SIZE = 10
