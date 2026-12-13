@@ -279,7 +279,8 @@ public class CommentService {
         return new CommentDto(
                 rs.getLong("id"),
                 parent,
-                nickname == null ? "匿名" : nickname,
+                // 没有昵称时返回 null，由前端按当前语言显示兜底名（后台 AdminCommentService 仍兜底为「匿名」）
+                nickname,
                 Sql.emptyToNull(rs.getString("author_website")),
                 hasUser ? Sql.emptyToNull(rs.getString("avatar")) : null,
                 rs.getString("content"),

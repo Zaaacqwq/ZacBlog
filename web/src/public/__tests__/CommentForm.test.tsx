@@ -75,6 +75,22 @@ describe('CommentForm', () => {
     expect(screen.getByRole('button', { name: t.cancel })).toBeInTheDocument()
   })
 
+  it.each([
+    ['zh', '回复 @匿名', '回复 @匿名'],
+    ['en', 'Reply to @Anonymous', 'Reply to @匿名'],
+  ] as const)('in %s, replying to a comment without a nickname uses the translated fallback', (locale, nameless, literal) => {
+    mockApi()
+    const { unmount } = renderWithLanguage(
+      <CommentForm target={{ kind: 'message' }} parentId={1} replyTo={null} onPosted={() => {}} />,
+      locale,
+    )
+    expect(screen.getByPlaceholderText(nameless)).toBeInTheDocument()
+    unmount()
+    // 读者真的填了「匿名」：原样
+    renderWithLanguage(<CommentForm target={{ kind: 'message' }} parentId={1} replyTo="匿名" onPosted={() => {}} />, locale)
+    expect(screen.getByPlaceholderText(literal)).toBeInTheDocument()
+  })
+
   it('keeps the typed content and shows a slow-down hint on 429', async () => {
     mockApi({ 'POST /api/public/messages': () => fail(429, '操作太频繁') })
     const onPosted = vi.fn()
