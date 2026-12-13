@@ -86,12 +86,13 @@ export default function AdminLayout() {
     adminApi.me().then(setMe, () => {})
   }, [])
 
-  useEffect(() => {
-    if (!title) return
-    // 标签页跟随路由变化追加，属于“同步外部状态”
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setTags((prev) => (prev.some((t) => t.path === path) ? prev : [...prev, { path, title }]))
-  }, [path, title])
+  // 标签页跟着地址追加。在渲染时就补上（地址变了才补），新页面和它的标签页同一次提交出现，
+  // 不用等 effect 再渲染一遍；只在地址变化时补，关掉当前标签页、还没跳走的那一刻不会被加回来
+  const [taggedPath, setTaggedPath] = useState<string | null>(null)
+  if (taggedPath !== path) {
+    setTaggedPath(path)
+    if (title && !tags.some((t) => t.path === path)) setTags([...tags, { path, title }])
+  }
 
   // 抽屉打开时按 Esc 关闭
   useEffect(() => {
@@ -205,6 +206,8 @@ export default function AdminLayout() {
             <Dropdown
               trigger={['click']}
               placement="bottomRight"
+              // 挂在顶栏里而不是 body 上：顶栏是 sticky 的，菜单跟着它走，滚动后不会留在原地
+              getPopupContainer={(trigger) => trigger.parentElement ?? document.body}
               menu={{
                 items: [
                   { key: 'profile', icon: <UserOutlined />, label: <Link to="/admin/profile">个人中心</Link> },

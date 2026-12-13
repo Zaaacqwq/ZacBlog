@@ -295,9 +295,11 @@ describe('layout', () => {
       await waitFor(() => expect(router.state.location.pathname).toBe(path))
       expect(await screen.findByRole('heading', { level: 1, name: title })).toBeInTheDocument()
       expect(menu.querySelector('.ant-menu-item-selected')).toHaveTextContent(title)
-      expect(
-        within(screen.getByRole('navigation', { name: '标签页' })).getByRole('link', { name: new RegExp(title) }),
-      ).toHaveAttribute('aria-current', 'page')
+      // router.state 先于 React 提交变化（路由更新在 startTransition 里），所以等标签页真正出现
+      const tabs = screen.getByRole('navigation', { name: '标签页' })
+      await waitFor(() =>
+        expect(within(tabs).getByRole('link', { name: new RegExp(title) })).toHaveAttribute('aria-current', 'page'),
+      )
     },
     FIRST_RENDER_TIMEOUT,
   )
@@ -424,7 +426,8 @@ describe('narrow window', () => {
     open()
     fireEvent.click(within(screen.getByRole('menu')).getByRole('link', { name: '文章' }))
     await waitFor(() => expect(router.state.location.pathname).toBe('/admin/articles'))
-    expect(wrapper).not.toHaveClass('drawer-open')
+    // 抽屉随新地址一起关；router.state 比 React 提交早一步，等页面真正换过去
+    await waitFor(() => expect(wrapper).not.toHaveClass('drawer-open'))
     expect(localStorage.getItem('zacblog_sidebar')).toBeNull()
   })
 })
