@@ -1,4 +1,4 @@
-import { useT } from '../lib/language'
+import { useT } from '../../shared/language'
 
 interface Props {
   pageNum: number

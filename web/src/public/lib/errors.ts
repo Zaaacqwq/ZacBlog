@@ -1,5 +1,5 @@
 import { ApiError } from '../../shared/api'
-import type { ErrorKey } from './translations'
+import type { ErrorKey } from '../../shared/translations'
 
 /**
  * 把接口错误归成一种情况，由界面按当前语言显示自己的提示（docs/api.md 第 4 节）。

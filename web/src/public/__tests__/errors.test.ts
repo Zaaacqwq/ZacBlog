@@ -1,6 +1,6 @@
 import { ApiError } from '../../shared/api'
 import { describeError } from '../lib/errors'
-import { translations } from '../lib/translations'
+import { translations } from '../../shared/translations'
 
 // 服务器 msg 故意用和界面不同的语言，确认任何一种都不会原样透出去
 const SERVER_MSG = 'server-only text 服务器原文'

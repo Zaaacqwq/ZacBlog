@@ -25,9 +25,12 @@ describe('routes', () => {
 
   it('sends anonymous visitors of the admin to the login page', async () => {
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response('{}', { status: 500 })))
+    // 登录页跟随前台的语言（ZB-15）；jsdom 的浏览器语言是 en-US，这里按中文看
+    localStorage.setItem('zacblog_lang', 'zh')
     renderAt('/admin')
     expect(await screen.findByRole('heading', { name: '登录后台' })).toBeInTheDocument()
     vi.unstubAllGlobals()
+    localStorage.removeItem('zacblog_lang')
   })
 
   it('shares one saved theme between the public site and the admin, and keeps it after a reload', async () => {

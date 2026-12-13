@@ -1,6 +1,6 @@
 import { act, cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react'
-import { LANGUAGE_KEY, detectLocale } from '../lib/language'
-import { translations, type Messages } from '../lib/translations'
+import { LANGUAGE_KEY, detectLocale } from '../../shared/language'
+import { translations, type Messages } from '../../shared/translations'
 import { mockApi, ok, renderAt, setLanguage } from './helpers'
 
 function setBrowserLanguage(language: string) {

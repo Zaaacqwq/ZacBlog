@@ -1,9 +1,9 @@
 import { render } from '@testing-library/react'
 import type { ReactNode } from 'react'
-import LanguageProvider from '../components/LanguageProvider'
-import { LANGUAGE_KEY } from '../lib/language'
+import LanguageProvider from '../../shared/LanguageProvider'
+import { LANGUAGE_KEY } from '../../shared/language'
 import { renderRoutes } from '../../test/renderRoutes'
-import type { Locale } from '../lib/translations'
+import type { Locale } from '../../shared/translations'
 
 /** 像读者之前选过一样，把语言存到 localStorage（jsdom 的 navigator.language 是 en-US） */
 export function setLanguage(locale: Locale) {

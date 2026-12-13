@@ -23,6 +23,8 @@ web/                        Vite + React 18 + TypeScript + React Router
   src/admin/routes.tsx      后台路由（T5）
   src/shared/               共享代码：api client（api.ts）、token 存储（token.ts）、安全的 localStorage 封装（storage.ts）、
                             浅色/深色主题（theme.ts、ThemeProvider、ThemeToggle；首屏前的初始化脚本在 index.html）
+                            中 / EN 界面语言（language.ts、LanguageProvider、LanguageToggle、translations.ts；
+                            localStorage 键 zacblog_lang，前台和后台登录页共用，登录页文案在 admin.login）
   src/routes.tsx            只负责拼装上面两组路由
 deploy/                     部署：scripts/（服务器上以 zacblog 运行）、bootstrap-root.sh 和
                             root-after-cutover.sh（一次性 root 脚本，主人执行）、test/run.sh（本地桩测试）
