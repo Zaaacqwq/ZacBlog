@@ -4,6 +4,7 @@ import type { Dayjs } from 'dayjs'
 import { useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { adminApi, errorText, formatTime, type AdminComment, type CommentKind } from '../api'
+import PageHeader from '../components/PageHeader'
 import { usePaged } from '../usePaged'
 
 interface Filters {
@@ -75,121 +76,137 @@ function CommentTable({ kind, initialReader }: { kind: CommentKind; initialReade
   }
 
   return (
-    <div className="app-container">
-      <Form form={form} layout="inline" className="search-form" onFinish={onSearch} initialValues={{ reader: initialReader }}>
-        <Form.Item name="keyword" label="内容">
-          <Input placeholder={`${label}内容包含`} allowClear />
-        </Form.Item>
-        <Form.Item name="reader" label="读者">
-          <Input placeholder="邮箱或 user:id" allowClear />
-        </Form.Item>
-        {kind === 'comments' && (
-          <Form.Item name="articleId" label="文章编号">
-            <Input placeholder="文章 id" allowClear style={{ width: 100 }} />
+    <>
+      <PageHeader />
+      <div className="app-container">
+        <Form
+          form={form}
+          layout="vertical"
+          className="admin-filters"
+          onFinish={onSearch}
+          initialValues={{ reader: initialReader }}
+        >
+          <Form.Item name="keyword" label="内容">
+            <Input placeholder={`${label}内容包含`} allowClear />
           </Form.Item>
-        )}
-        <Form.Item name="range" label="日期">
-          <DatePicker.RangePicker allowEmpty={[true, true]} />
-        </Form.Item>
-        <Form.Item>
-          <Space>
-            <Button type="primary" htmlType="submit" icon={<SearchOutlined />}>
-              搜索
-            </Button>
-            <Button
-              icon={<ReloadOutlined />}
-              onClick={() => {
-                form.resetFields()
-                form.setFieldsValue({ reader: undefined })
-                table.search({})
-              }}
-            >
-              重置
-            </Button>
-          </Space>
-        </Form.Item>
-      </Form>
-      <Table<AdminComment>
-        rowKey="id"
-        loading={table.loading}
-        dataSource={table.rows}
-        pagination={table.pagination}
-        scroll={{ x: 1000 }}
-        columns={[
-          {
-            title: '昵称',
-            dataIndex: 'nickname',
-            width: 140,
-            render: (n: string, c) => (
-              <Space size={4}>
-                {n}
-                {c.fromAdmin && <Tag color="blue">博主</Tag>}
-              </Space>
-            ),
-          },
-          { title: '邮箱', dataIndex: 'email', width: 180, ellipsis: true },
-          {
-            title: '内容',
-            dataIndex: 'content',
-            render: (text: string, c) => (
-              <>
-                {c.replyToNickname && <Typography.Text type="secondary">回复 @{c.replyToNickname}：</Typography.Text>}
-                {text}
-              </>
-            ),
-          },
-          ...(kind === 'comments'
-            ? [
-                {
-                  title: '文章',
-                  dataIndex: 'articleTitle',
-                  width: 160,
-                  ellipsis: true,
-                  render: (t: string | null, c: AdminComment) =>
-                    c.articleId ? <Link to={`/admin/articles/${c.articleId}/edit`}>{t}</Link> : t,
-                },
-              ]
-            : []),
-          { title: 'IP', dataIndex: 'ip', width: 130 },
-          { title: '时间', dataIndex: 'createdAt', width: 170, render: formatTime },
-          {
-            title: '操作',
-            key: 'op',
-            width: 120,
-            fixed: 'right' as const,
-            render: (_: unknown, c: AdminComment) => (
-              <Space size={0}>
-                <Button type="link" size="small" onClick={() => setReplying(c)}>
-                  回复
-                </Button>
-                <Popconfirm title={`删除这条${label}及其所有回复？`} onConfirm={() => remove(c)}>
-                  <Button type="link" size="small" danger>
-                    删除
+          <Form.Item name="reader" label="读者">
+            <Input placeholder="邮箱或 user:id" allowClear />
+          </Form.Item>
+          {kind === 'comments' && (
+            <Form.Item name="articleId" label="文章编号">
+              <Input placeholder="文章 id" allowClear style={{ width: 100 }} />
+            </Form.Item>
+          )}
+          <Form.Item name="range" label="日期">
+            <DatePicker.RangePicker allowEmpty={[true, true]} />
+          </Form.Item>
+          <Form.Item className="admin-filters-actions">
+            <Space>
+              <Button type="primary" htmlType="submit" icon={<SearchOutlined />}>
+                搜索
+              </Button>
+              <Button
+                icon={<ReloadOutlined />}
+                onClick={() => {
+                  form.resetFields()
+                  form.setFieldsValue({ reader: undefined })
+                  table.search({})
+                }}
+              >
+                重置
+              </Button>
+            </Space>
+          </Form.Item>
+        </Form>
+      </div>
+      <div className="app-container">
+        <Table<AdminComment>
+          rowKey="id"
+          loading={table.loading}
+          dataSource={table.rows}
+          pagination={table.pagination}
+          scroll={{ x: 1000 }}
+          columns={[
+            {
+              title: '昵称',
+              dataIndex: 'nickname',
+              width: 140,
+              render: (n: string, c) => (
+                <Space size={4}>
+                  {n}
+                  {c.fromAdmin && <Tag className="admin-pill-ink">博主</Tag>}
+                </Space>
+              ),
+            },
+            { title: '邮箱', dataIndex: 'email', width: 180, ellipsis: true },
+            {
+              title: '内容',
+              dataIndex: 'content',
+              render: (text: string, c) => (
+                <>
+                  {c.replyToNickname && <Typography.Text type="secondary">回复 @{c.replyToNickname}：</Typography.Text>}
+                  {text}
+                </>
+              ),
+            },
+            ...(kind === 'comments'
+              ? [
+                  {
+                    title: '文章',
+                    dataIndex: 'articleTitle',
+                    width: 160,
+                    ellipsis: true,
+                    render: (t: string | null, c: AdminComment) =>
+                      c.articleId ? <Link to={`/admin/articles/${c.articleId}/edit`}>{t}</Link> : t,
+                  },
+                ]
+              : []),
+            { title: 'IP', dataIndex: 'ip', width: 130 },
+            {
+              title: '时间',
+              dataIndex: 'createdAt',
+              width: 180,
+              render: (t: string) => <span className="admin-time">{formatTime(t)}</span>,
+            },
+            {
+              title: '操作',
+              key: 'op',
+              width: 120,
+              fixed: 'right' as const,
+              render: (_: unknown, c: AdminComment) => (
+                <Space size={0}>
+                  <Button type="link" size="small" onClick={() => setReplying(c)}>
+                    回复
                   </Button>
-                </Popconfirm>
-              </Space>
-            ),
-          },
-        ]}
-      />
-      <Modal
-        title={`回复 ${replying?.nickname ?? ''}`}
-        open={replying !== null}
-        confirmLoading={sending}
-        onOk={sendReply}
-        okText="回复"
-        onCancel={() => setReplying(null)}
-      >
-        <Typography.Paragraph type="secondary">{replying?.content}</Typography.Paragraph>
-        <Input.TextArea
-          aria-label="回复内容"
-          rows={4}
-          maxLength={255}
-          showCount
-          value={reply}
-          onChange={(e) => setReply(e.target.value)}
+                  <Popconfirm title={`删除这条${label}及其所有回复？`} onConfirm={() => remove(c)}>
+                    <Button type="link" size="small" danger>
+                      删除
+                    </Button>
+                  </Popconfirm>
+                </Space>
+              ),
+            },
+          ]}
         />
-      </Modal>
-    </div>
+        <Modal
+          title={`回复 ${replying?.nickname ?? ''}`}
+          open={replying !== null}
+          confirmLoading={sending}
+          onOk={sendReply}
+          okText="回复"
+          onCancel={() => setReplying(null)}
+        >
+          <Typography.Paragraph type="secondary">{replying?.content}</Typography.Paragraph>
+          <Input.TextArea
+            aria-label="回复内容"
+            rows={4}
+            maxLength={255}
+            showCount
+            value={reply}
+            onChange={(e) => setReply(e.target.value)}
+          />
+        </Modal>
+      </div>
+    </>
   )
 }

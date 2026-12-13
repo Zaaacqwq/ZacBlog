@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom'
+import '../../shared/brand.css'
 import ThemeToggle from '../../shared/ThemeToggle'
 import logo from '../assets/logo.png'
 import { useT } from '../lib/language'

@@ -10,10 +10,13 @@ export default function FileUploadButton({
   onUploaded,
   accept,
   children = '上传文件',
+  primary = false,
 }: {
   onUploaded: (file: FileInfo) => void
   accept?: string
   children?: string
+  /** 页面头部的主要操作用墨色主按钮 */
+  primary?: boolean
 }) {
   const { message } = App.useApp()
   const [busy, setBusy] = useState(false)
@@ -38,7 +41,7 @@ export default function FileUploadButton({
         return false
       }}
     >
-      <Button icon={<UploadOutlined />} loading={busy}>
+      <Button type={primary ? 'primary' : 'default'} icon={<UploadOutlined />} loading={busy}>
         {children}
       </Button>
     </Upload>

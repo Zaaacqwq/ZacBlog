@@ -1,0 +1,35 @@
+/* 品牌：logo 方块 + ZAC BLOG 和一行小字。前台导航栏（NavBar）和后台（登录页、侧栏）共用 */
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+}
+.brand-badge {
+  width: 48px;
+  height: 48px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 16px;
+  background: #ffffff;
+  box-shadow: 0 10px 22px rgba(18, 27, 43, 0.1);
+}
+.brand-badge img {
+  width: 44px;
+  height: 44px;
+  object-fit: contain;
+}
+.brand-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.brand-copy strong {
+  font-size: 1rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+.brand-copy small {
+  color: var(--ink-muted);
+  letter-spacing: 0.04em;
+}

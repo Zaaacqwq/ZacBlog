@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import type { PageResult } from '../../shared/api'
 import { adminApi, errorText, formatTime, type IpBlock, type KeywordBlock, type Query, type Reader } from '../api'
+import PageHeader from '../components/PageHeader'
 import { usePaged } from '../usePaged'
 
 const fetchReaders = adminApi.readers
@@ -189,7 +190,7 @@ function BlockTable<T extends BlockRow>({
   return (
     <>
       <div className="toolbar">
-        <Button type="primary" ghost icon={<PlusOutlined />} onClick={() => setOpen(true)}>
+        <Button icon={<PlusOutlined />} onClick={() => setOpen(true)}>
           新增{label}
         </Button>
       </div>
@@ -218,7 +219,11 @@ function BlockTable<T extends BlockRow>({
       />
       <Modal title={`新增${label}`} open={open} onOk={submit} onCancel={() => setOpen(false)}>
         <Form form={form} layout="vertical">
-          <Form.Item name="value" label={label} rules={[{ required: true, whitespace: true, message: `请输入${label}` }]}>
+          <Form.Item
+            name="value"
+            label={label}
+            rules={[{ required: true, whitespace: true, message: `请输入${label}` }]}
+          >
             <Input placeholder={field === 'ip' ? '例如 203.0.113.7' : '命中昵称或内容即拦截，不区分大小写'} />
           </Form.Item>
           <Form.Item name="reason" label="原因">
@@ -232,39 +237,43 @@ function BlockTable<T extends BlockRow>({
 
 export default function ReaderPage() {
   return (
-    <div className="app-container">
-      <Tabs
-        destroyOnHidden
-        items={[
-          { key: 'readers', label: '读者', children: <ReaderTable /> },
-          {
-            key: 'ip',
-            label: 'IP 黑名单',
-            children: (
-              <BlockTable<IpBlock>
-                field="ip"
-                label="IP"
-                fetcher={adminApi.ipBlocks}
-                add={adminApi.addIpBlock}
-                remove={adminApi.deleteIpBlock}
-              />
-            ),
-          },
-          {
-            key: 'keyword',
-            label: '关键字黑名单',
-            children: (
-              <BlockTable<KeywordBlock>
-                field="keyword"
-                label="关键字"
-                fetcher={adminApi.keywordBlocks}
-                add={adminApi.addKeywordBlock}
-                remove={adminApi.deleteKeywordBlock}
-              />
-            ),
-          },
-        ]}
-      />
-    </div>
+    <>
+      <PageHeader />
+      <div className="app-container">
+        <Tabs
+          className="admin-seg-tabs"
+          destroyOnHidden
+          items={[
+            { key: 'readers', label: '读者', children: <ReaderTable /> },
+            {
+              key: 'ip',
+              label: 'IP 黑名单',
+              children: (
+                <BlockTable<IpBlock>
+                  field="ip"
+                  label="IP"
+                  fetcher={adminApi.ipBlocks}
+                  add={adminApi.addIpBlock}
+                  remove={adminApi.deleteIpBlock}
+                />
+              ),
+            },
+            {
+              key: 'keyword',
+              label: '关键字黑名单',
+              children: (
+                <BlockTable<KeywordBlock>
+                  field="keyword"
+                  label="关键字"
+                  fetcher={adminApi.keywordBlocks}
+                  add={adminApi.addKeywordBlock}
+                  remove={adminApi.deleteKeywordBlock}
+                />
+              ),
+            },
+          ]}
+        />
+      </div>
+    </>
   )
 }
