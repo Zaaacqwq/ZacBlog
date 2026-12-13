@@ -1,6 +1,7 @@
 package vip.zaaac.blog;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.hamcrest.Matchers.hasKey;
 import static org.hamcrest.Matchers.hasSize;
 import static org.hamcrest.Matchers.nullValue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
@@ -45,6 +46,56 @@ class PublicCommentTest extends IntegrationTestSupport {
                 .andExpect(jsonPath("$.data.rows[0].children[0].fromAdmin").value(true))
                 .andExpect(jsonPath("$.data.rows[0].children[0].replyToNickname").value("老读者"));
         mvc.perform(get("/public/articles/3/comments")).andExpect(status().isNotFound());
+    }
+
+    /**
+     * 旧数据里既没有 author_name、关联用户也没有昵称：前台返回 nickname: null（不再兜底成中文「匿名」），
+     * 回复它的那条 replyToNickname 也是 null；author_name 仍优先于 sys_user.nick_name。
+     */
+    @Test
+    void namelessLegacyRowsHaveNullNickname() throws Exception {
+        jdbc.sql("INSERT INTO sys_user (user_id, user_name, nick_name) VALUES (6, 'nonick', '')").update();
+        jdbc.sql("""
+                INSERT INTO cms_comment (id, parent_id, content, type, blog_id, del_flag, user_id, author_name,
+                  create_time) VALUES
+                  (21, NULL, '无名评论', '0', 1, '0', NULL, NULL, '2024-05-01 10:00:00'),
+                  (22, 21, '无名回复', '0', 1, '0', 6, '', '2024-05-02 10:00:00'),
+                  (23, 22, '回复无名', '0', 1, '0', 4, '访客甲', '2024-05-03 10:00:00')
+                """).update();
+        jdbc.sql("""
+                INSERT INTO cms_message (id, parent_id, content, type, del_flag, user_id, author_name, create_time)
+                VALUES (21, NULL, '无名留言', '0', '0', NULL, NULL, '2024-05-01 10:00:00'),
+                       (22, 21, '回复无名留言', '0', '0', NULL, '回复者', '2024-05-02 10:00:00')
+                """).update();
+
+        mvc.perform(get("/public/articles/1/comments"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.rows[0].content").value("无名评论"))
+                .andExpect(jsonPath("$.data.rows[0]", hasKey("nickname")))
+                .andExpect(jsonPath("$.data.rows[0].nickname").value(nullValue()))
+                .andExpect(jsonPath("$.data.rows[0].children", hasSize(2)))
+                .andExpect(jsonPath("$.data.rows[0].children[0].content").value("无名回复"))
+                .andExpect(jsonPath("$.data.rows[0].children[0]", hasKey("nickname")))
+                .andExpect(jsonPath("$.data.rows[0].children[0].nickname").value(nullValue()))
+                .andExpect(jsonPath("$.data.rows[0].children[0]", hasKey("replyToNickname")))
+                .andExpect(jsonPath("$.data.rows[0].children[0].replyToNickname").value(nullValue()))
+                // author_name 优先于 sys_user.nick_name（用户 4 的昵称是“老读者”）
+                .andExpect(jsonPath("$.data.rows[0].children[1].nickname").value("访客甲"))
+                .andExpect(jsonPath("$.data.rows[0].children[1]", hasKey("replyToNickname")))
+                .andExpect(jsonPath("$.data.rows[0].children[1].replyToNickname").value(nullValue()))
+                // 旧注册读者仍取 sys_user.nick_name
+                .andExpect(jsonPath("$.data.rows[1].nickname").value("老读者"))
+                .andExpect(jsonPath("$.data.rows[1].children[0].replyToNickname").value("老读者"));
+
+        mvc.perform(get("/public/messages"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.rows[0].content").value("无名留言"))
+                .andExpect(jsonPath("$.data.rows[0]", hasKey("nickname")))
+                .andExpect(jsonPath("$.data.rows[0].nickname").value(nullValue()))
+                .andExpect(jsonPath("$.data.rows[0].children[0].nickname").value("回复者"))
+                .andExpect(jsonPath("$.data.rows[0].children[0]", hasKey("replyToNickname")))
+                .andExpect(jsonPath("$.data.rows[0].children[0].replyToNickname").value(nullValue()))
+                .andExpect(jsonPath("$.data.rows[1].nickname").value("老读者"));
     }
 
     @Test

@@ -109,12 +109,13 @@ export default function CommentSection({ target, highlightId, formPlacement = 'i
   }
 
   function author(c: Comment) {
+    const nickname = c.nickname ?? t.anonymousName
     const name = c.website ? (
       <a href={c.website} target="_blank" rel="noopener noreferrer nofollow ugc">
-        {c.nickname}
+        {nickname}
       </a>
     ) : (
-      c.nickname
+      nickname
     )
     return (
       <>
@@ -185,7 +186,9 @@ export default function CommentSection({ target, highlightId, formPlacement = 'i
                     <li key={r.id} id={`comment-${r.id}`} className={highlightId === r.id ? 'highlighted' : undefined}>
                       <div>
                         {author(r)}
-                        {r.replyToNickname && r.parentId !== c.id && <span className="reply-to"> @{r.replyToNickname}</span>}
+                        {r.parentId !== null && r.parentId !== c.id && (
+                          <span className="reply-to"> @{r.replyToNickname ?? t.anonymousName}</span>
+                        )}
                         <span>: {r.content}</span>
                       </div>
                       <div className="comment-actions small">

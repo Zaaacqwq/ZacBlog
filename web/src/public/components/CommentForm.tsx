@@ -26,6 +26,7 @@ function loadProfile(): Profile {
 interface Props {
   target: CommentTarget
   parentId?: number | null
+  /** 被回复那条的昵称；为 null（没有昵称）时显示当前语言的兜底名 */
   replyTo?: string | null
   submitLabel?: string
   placeholder?: string
@@ -128,7 +129,9 @@ export default function CommentForm({
       <div className="comment-textarea">
         <textarea
           aria-label={t.content}
-          placeholder={replyTo ? t.replyPlaceholder(replyTo) : (placeholder ?? t.contentPlaceholder)}
+          placeholder={
+            parentId !== null ? t.replyPlaceholder(replyTo ?? t.anonymousName) : (placeholder ?? t.contentPlaceholder)
+          }
           maxLength={MAX_CONTENT}
           required
           value={content}

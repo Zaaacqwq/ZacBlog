@@ -77,6 +77,8 @@ export interface Messages {
   comments: {
     title: string
     anonymous: string
+    /** 评论没有昵称时显示的作者名 */
+    anonymousName: string
     composerHint: string
     nickname: string
     nicknamePlaceholder: string
@@ -181,6 +183,7 @@ const zh: Messages = {
   comments: {
     title: '评论',
     anonymous: '匿名访客',
+    anonymousName: '匿名',
     composerHint: '说点什么吧：想法、随记或回复。',
     nickname: '昵称',
     nicknamePlaceholder: '昵称 *',
@@ -294,6 +297,7 @@ const en: Messages = {
   comments: {
     title: 'Comments',
     anonymous: 'Anonymous User',
+    anonymousName: 'Anonymous',
     composerHint: 'Share a thought, quick note, or reply.',
     nickname: 'Nickname',
     nicknamePlaceholder: 'Nickname *',
